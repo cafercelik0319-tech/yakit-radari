@@ -31,10 +31,39 @@ const CHARGING_BRANDS = [
 function isBlockedBrand(name) {
   const n = String(name || "").toLocaleLowerCase("tr-TR");
   if (!n) return true;
-  if (n.includes("polisan")) return true;
-  if (/\bholding\b|\bbank\b|\bbankası\b|\bbankasi\b|\byatırım\b|\bsigorta\b|\benerji\b/.test(n)) {
-    return true;
-  }
+
+  const blockedKeywords = [
+    "polisan",
+    "bitcoin",
+    "btc",
+    "ethereum",
+    "eth",
+    "solana",
+    "xrp",
+    "kripto",
+    "dolar",
+    "euro",
+    "sterlin",
+    "altin",
+    "altın",
+    "gumus",
+    "gümüş",
+    "brent",
+    "bist",
+    "endeks",
+    "holding",
+    "bank",
+    "bankası",
+    "bankasi",
+    "yatırım",
+    "yatirim",
+    "sigorta",
+    "enerji"
+  ];
+
+  if (blockedKeywords.some(k => n.includes(k))) return true;
+  if (/^(usd|eur|gbp|chf|cad|jpy|aud|try|tl)$/i.test(n.trim())) return true;
+
   return false;
 }
 
@@ -230,7 +259,9 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       throw new Error(data.error || "Fiyatlar alınamadı.");
     }
 
-    const cleanPrices = (data.prices || []).filter(item => !isBlockedBrand(item.brand));
+    const cleanPrices = (data.prices || []).filter(
+      item => !isBlockedBrand(item.brand) && Number.isFinite(Number(item.price)) && Number(item.price) > 0
+    );
 
     if (cleanPrices.length === 0) {
       updateBrandOptions(selectedCategory);
