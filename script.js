@@ -257,9 +257,10 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       throw new Error(data.error || "Fiyatlar alınamadı.");
     }
 
+    const minValidPrice = selectedCategory === "elektrik" ? 1 : 18;
     const cleanPrices = (data.prices || []).filter(item => {
       const p = Number(item.price);
-      if (!Number.isFinite(p) || p < 18) return false;
+      if (!Number.isFinite(p) || p < minValidPrice) return false;
       if (selectedCategory !== "elektrik" && !isRealFuelBrand(item.brand)) return false;
       return true;
     });
