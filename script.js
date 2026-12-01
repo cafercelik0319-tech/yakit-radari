@@ -399,6 +399,13 @@ brandSelect.addEventListener("change", function () {
   }
 });
 
+// İlçe değişince fiyatları ve şarj istasyonlarını otomatik yenile
+districtSelect.addEventListener("change", function () {
+  if (citySelect.value) {
+    searchButton.click();
+  }
+});
+
 // Sıralama değişince fiyatları yeniden sırala
 sortSelect.addEventListener("change", function () {
   if (citySelect.value) {
