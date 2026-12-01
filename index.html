@@ -4,24 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Yakıt Radarı | En Uygun Fiyatı Bul</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #090d16;
-      --bg-soft: #111827;
-      --card: #151e30;
-      --card-hover: #1b263d;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #162033;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #10b981;
-      --accent-dark: #059669;
-      --accent-glow: rgba(16, 185, 129, 0.22);
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --info: #38bdf8;
+      --accent-hover: #059669;
+      --border: rgba(255, 255, 255, 0.08);
     }
 
     * {
@@ -35,11 +27,10 @@
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at top right, #132238 0%, var(--bg) 45%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
+      line-height: 1.5;
     }
 
     a {
@@ -48,62 +39,54 @@
     }
 
     .container {
-      width: 100%;
-      max-width: 1180px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 0 20px;
     }
 
-    /* HEADER */
+    /* Header */
     header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(9, 13, 22, 0.85);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      z-index: 20;
     }
 
     .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 72px;
+      height: 68px;
       gap: 16px;
     }
 
-    .logo {
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.2rem;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
 
-    .logo-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), #0284c7);
-      display: grid;
-      place-items: center;
-      color: #04130d;
-      font-weight: 900;
-      box-shadow: 0 0 20px var(--accent-glow);
+    .brand-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
     }
 
-    .logo span {
+    .brand span {
       color: var(--accent);
     }
 
     .nav-links {
       display: flex;
-      align-items: center;
-      gap: 28px;
+      gap: 24px;
       color: var(--muted);
       font-size: 0.95rem;
-      font-weight: 500;
     }
 
     .nav-links a:hover {
@@ -115,222 +98,110 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 20px;
-      border-radius: 12px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
       font-weight: 600;
       font-size: 0.95rem;
-      border: none;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: 0.2s ease;
     }
 
     .btn-primary {
       background: var(--accent);
-      color: #03150e;
-      box-shadow: 0 8px 24px var(--accent-glow);
+      color: #062118;
     }
 
     .btn-primary:hover {
-      background: #34d399;
-      transform: translateY(-1px);
+      background: var(--accent-hover);
+      color: #fff;
     }
 
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.04);
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover,
+    .btn-ghost.active {
       color: var(--text);
-      border: 1px solid var(--border);
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.12);
     }
 
-    .btn-outline:hover {
-      background: rgba(255, 255, 255, 0.09);
-    }
-
-    /* HERO */
+    /* Hero */
     .hero {
       padding: 64px 0 48px;
     }
 
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 32px;
-      align-items: center;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      color: #6ee7b7;
-      font-size: 0.78rem;
+    .kicker {
+      font-size: 0.8rem;
       font-weight: 700;
-      letter-spacing: 0.8px;
-      margin-bottom: 18px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
     }
 
     .hero h1 {
-      font-size: clamp(2.1rem, 4.4vw, 3.4rem);
-      font-weight: 800;
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
       line-height: 1.15;
       margin-bottom: 16px;
-      letter-spacing: -0.02em;
-    }
-
-    .hero h1 span {
-      color: var(--accent);
     }
 
     .hero p {
       color: var(--muted);
-      font-size: 1.08rem;
-      max-width: 580px;
-      margin-bottom: 28px;
+      max-width: 560px;
+      margin-bottom: 24px;
     }
 
-    .search-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 16px;
+    .city-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      max-width: 620px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      max-width: 520px;
+      margin-bottom: 14px;
     }
 
-    .select-wrap {
+    select {
       flex: 1;
-      min-width: 210px;
-      position: relative;
-    }
-
-    select, input[type="number"] {
-      width: 100%;
-      background: var(--bg-soft);
+      min-width: 220px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 16px;
-      font-size: 0.96rem;
-      font-family: inherit;
-      outline: none;
+      font-size: 0.95rem;
     }
 
-    select:focus, input[type="number"]:focus {
-      border-color: var(--accent);
-    }
-
-    .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-top: 16px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .hero-meta span {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    /* LIVE SNAPSHOT CARD */
-    .snapshot-card {
-      background: linear-gradient(160deg, #182338 0%, #101726 100%);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
-    }
-
-    .snapshot-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
+    .hero-note {
       font-size: 0.85rem;
       color: var(--muted);
     }
 
-    .live-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #6ee7b7;
-      font-weight: 600;
-    }
-
-    .live-dot::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-    }
-
-    .mini-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .mini-item {
-      background: rgba(9, 13, 22, 0.6);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .mini-item .label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .mini-item .val {
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-
-    .mini-item .sub {
-      font-size: 0.76rem;
-      color: var(--accent);
-      margin-top: 2px;
-    }
-
-    /* SECTIONS */
+    /* Sections */
     section {
-      padding: 52px 0;
+      padding: 48px 0;
+      border-top: 1px solid var(--border);
     }
 
-    .section-tag {
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      margin-bottom: 8px;
+    .section-head {
+      margin-bottom: 24px;
     }
 
-    .section-title {
-      font-size: clamp(1.6rem, 3vw, 2.2rem);
-      font-weight: 800;
-      margin-bottom: 10px;
+    .section-head h2 {
+      font-size: 1.75rem;
+      margin-top: 6px;
+      margin-bottom: 6px;
     }
 
-    .section-desc {
+    .section-head p {
       color: var(--muted);
-      margin-bottom: 28px;
     }
 
-    /* CATEGORIES */
-    .cat-grid {
+    /* Categories */
+    .categories {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 16px;
@@ -339,393 +210,176 @@
     .cat-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      border-radius: 14px;
+      padding: 20px;
       text-align: left;
       color: var(--text);
+      cursor: pointer;
+      transition: 0.2s ease;
     }
 
-    .cat-card:hover {
-      background: var(--card-hover);
-      transform: translateY(-2px);
-    }
-
+    .cat-card:hover,
     .cat-card.active {
       border-color: var(--accent);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14), var(--card));
-      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.14);
+      background: rgba(16, 185, 129, 0.08);
     }
 
-    .cat-icon {
-      font-size: 1.7rem;
-      margin-bottom: 12px;
+    .cat-emoji {
+      font-size: 1.5rem;
       display: block;
+      margin-bottom: 10px;
     }
 
     .cat-card h3 {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       margin-bottom: 4px;
     }
 
     .cat-card p {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       color: var(--muted);
     }
 
-    /* COMPARISON PANEL */
-    .panel {
+    /* Compare Box */
+    .compare-box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 26px;
+      border-radius: 16px;
+      padding: 24px;
     }
 
-    .toolbar {
+    .compare-top {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 22px;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
-    .brand-filters {
+    .selected-city {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .brand-list {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 20px;
     }
 
-    .chip {
-      background: var(--bg-soft);
-      color: var(--muted);
+    .min-max {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .mm-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      border-radius: 12px;
+      padding: 16px;
     }
 
-    .chip:hover {
-      color: var(--text);
+    .mm-card span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
 
-    .chip.active {
-      background: var(--accent);
-      color: #03150e;
+    .mm-card strong {
+      font-size: 1.3rem;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .status-box {
+      background: var(--surface);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .price-rows {
+      display: grid;
+      gap: 10px;
+    }
+
+    .price-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .price-item.cheapest {
       border-color: var(--accent);
     }
 
-    .sort-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    /* STATS BAR */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .stat-box {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-    }
-
-    .stat-box span {
+    .price-item small {
       display: block;
-      font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 4px;
     }
 
-    .stat-box strong {
-      font-size: 1.45rem;
-      font-weight: 800;
+    .price-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
     }
 
-    .stat-low strong { color: var(--accent); }
-    .stat-avg strong { color: var(--info); }
-    .stat-high strong { color: var(--warning); }
-
-    /* PRICE LIST */
-    .price-list {
+    /* About */
+    .about-grid {
       display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
+      margin-top: 18px;
+      max-width: 640px;
     }
 
-    .price-row {
-      background: var(--bg-soft);
+    .about-item {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr auto;
-      align-items: center;
-      gap: 16px;
-      transition: border-color 0.2s ease;
-    }
-
-    .price-row:hover {
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    .price-row.best {
-      border-color: rgba(16, 185, 129, 0.45);
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.08), var(--bg-soft));
-    }
-
-    .brand-info {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-badge {
-      width: 44px;
-      height: 44px;
+      padding: 14px 16px;
       border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.9rem;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .brand-name {
-      font-weight: 700;
-      font-size: 1.04rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tag-best {
-      font-size: 0.72rem;
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    .station-sub {
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .price-main {
-      font-size: 1.35rem;
-      font-weight: 800;
-    }
-
-    .price-unit {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .diff-pill {
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 8px;
-      display: inline-block;
-    }
-
-    .diff-zero {
-      background: rgba(16, 185, 129, 0.14);
-      color: #6ee7b7;
-    }
-
-    .diff-plus {
-      background: rgba(245, 158, 11, 0.12);
-      color: #fcd34d;
-    }
-
-    /* CALCULATOR & TREND GRID */
-    .tools-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-top: 24px;
-    }
-
-    .sub-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-    }
-
-    .sub-card h3 {
-      font-size: 1.08rem;
-      margin-bottom: 6px;
-    }
-
-    .sub-card p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 16px;
-    }
-
-    .calc-inputs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .calc-result {
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      border-radius: 12px;
-      padding: 14px;
       font-size: 0.92rem;
     }
 
-    .calc-result strong {
-      color: var(--accent);
-      font-size: 1.1rem;
-    }
-
-    /* TREND BARS */
-    .trend-bars {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 10px;
-      align-items: end;
-      height: 140px;
-      padding-top: 16px;
-    }
-
-    .bar-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      height: 100%;
-      justify-content: flex-end;
-    }
-
-    .bar-val {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .bar-fill {
-      width: 100%;
-      max-width: 34px;
-      border-radius: 8px 8px 4px 4px;
-      background: linear-gradient(180deg, var(--accent), #0284c7);
-      transition: height 0.3s ease;
-    }
-
-    .bar-day {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    /* ABOUT */
-    .about-box {
-      background: linear-gradient(135deg, var(--card), #101726);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 34px;
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 28px;
-      align-items: center;
-    }
-
-    .feature-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 18px;
-    }
-
-    .feature-item {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 500;
-    }
-
-    .feature-item span {
-      color: var(--accent);
-      font-weight: 800;
-      margin-right: 6px;
-    }
-
-    /* FOOTER */
+    /* Footer */
     footer {
       border-top: 1px solid var(--border);
-      padding: 32px 0;
-      margin-top: 40px;
+      padding: 28px 0;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
 
-    .footer-inner {
+    .footer-flex {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .disclaimer {
-      width: 100%;
-      font-size: 0.8rem;
-      color: #64748b;
-      margin-top: 8px;
-    }
-
-    @media (max-width: 920px) {
-      .hero-grid,
-      .about-box,
-      .tools-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .cat-grid {
+    @media (max-width: 820px) {
+      .categories {
         grid-template-columns: repeat(2, 1fr);
       }
-
-      .price-row {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    @media (max-width: 600px) {
       .nav-links {
         display: none;
       }
+    }
 
-      .cat-grid,
-      .stats-row,
-      .feature-list {
-        grid-template-columns: 1fr;
-      }
-
-      .price-row {
+    @media (max-width: 520px) {
+      .categories,
+      .min-max,
+      .about-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -733,640 +387,394 @@
 </head>
 <body>
 
-  <!-- HEADER -->
   <header>
     <div class="container nav">
-      <a href="#" class="logo">
-        <div class="logo-icon">◉</div>
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
         <div>YAKIT <span>RADARI</span></div>
       </a>
-
       <nav class="nav-links">
         <a href="#kategoriler">Kategoriler</a>
         <a href="#karsilastir">Fiyat Karşılaştır</a>
         <a href="#hakkimizda">Hakkımızda</a>
       </nav>
-
       <a href="#karsilastir" class="btn btn-primary">Fiyatları İncele</a>
     </div>
   </header>
 
-  <!-- HERO -->
   <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <div class="badge">TÜRKİYE'NİN ENERJİ FİYAT RADARI</div>
-        <h1>En uygun fiyatı bul. <span>Tasarruf etmeye başla.</span></h1>
-        <p>Benzin, motorin, LPG ve hızlı şarj fiyatlarını şehir ve marka bazında tek ekranda karşılaştır. Sana en uygun seçeneği saniyeler içinde keşfet.</p>
+    <div class="container">
+      <div class="kicker">TÜRKİYE'NİN ENERJİ FİYAT RADARI</div>
+      <h1>En uygun fiyatı bul. Tasarruf etmeye başla.</h1>
+      <p>Benzin, motorin, LPG ve elektrik fiyatlarını karşılaştır. Sana en uygun seçeneği keşfet.</p>
 
-        <div class="search-box">
-          <div class="select-wrap">
-            <select id="heroCitySelect" aria-label="Şehir seçiniz">
-              <option value="Ankara" selected>Ankara</option>
-              <option value="İstanbul">İstanbul</option>
-              <option value="İzmir">İzmir</option>
-              <option value="Bursa">Bursa</option>
-              <option value="Antalya">Antalya</option>
-              <option value="Muğla">Muğla</option>
-            </select>
-          </div>
-          <button id="heroShowBtn" class="btn btn-primary" type="button">Fiyatları Göster →</button>
-        </div>
-
-        <div class="hero-meta">
-          <div><span>✓</span> Şehir bazında anlık karşılaştırma</div>
-          <div><span>✓</span> Depo & şarj tasarruf hesabı</div>
-          <div><span>✓</span> Son 7 günlük fiyat trendi</div>
-        </div>
+      <div class="city-bar">
+        <select id="citySelect" aria-label="Şehir seçiniz">
+          <option value="">Şehir seçiniz</option>
+          <option value="İstanbul">İstanbul</option>
+          <option value="Ankara">Ankara</option>
+          <option value="İzmir">İzmir</option>
+          <option value="Bursa">Bursa</option>
+          <option value="Antalya">Antalya</option>
+          <option value="Muğla">Muğla</option>
+        </select>
+        <button type="button" id="showPricesBtn" class="btn btn-primary">Fiyatları Göster →</button>
       </div>
 
-      <!-- SAĞ ÖZET KART -->
-      <div class="snapshot-card">
-        <div class="snapshot-top">
-          <strong id="snapshotCityTitle">Ankara • Hızlı Bakış</strong>
-          <span class="live-dot">Güncel Tarife</span>
-        </div>
-        <div class="mini-grid" id="snapshotGrid">
-          <!-- JS ile dolacak -->
-        </div>
-        <div style="margin-top:14px; font-size:0.78rem; color:var(--muted); display:flex; justify-content:space-between;">
-          <span>Kaynak: EPDK & İstasyon Tarifeleri</span>
-          <span id="lastUpdatedText">Güncelleme: Bugün 09:00</span>
-        </div>
-      </div>
+      <div class="hero-note">✓ Şehir bazında karşılaştırma &nbsp;·&nbsp; ✓ Güncel veri odaklı</div>
     </div>
   </section>
 
-  <!-- KATEGORİLER -->
   <section id="kategoriler">
     <div class="container">
-      <div class="section-tag">KATEGORİLER</div>
-      <h2 class="section-title">Hangi fiyatı karşılaştırmak istiyorsun?</h2>
-      <p class="section-desc">Kategori seçtiğinde aşağıdaki karşılaştırma tablosu ve markalar otomatik olarak güncellenir.</p>
+      <div class="section-head">
+        <div class="kicker">KATEGORİLER</div>
+        <h2>Hangi fiyatı karşılaştırmak istiyorsun?</h2>
+      </div>
 
-      <div class="cat-grid" id="categoryGrid">
-        <button type="button" class="cat-card active" data-fuel="Benzin">
-          <span class="cat-icon">⛽</span>
+      <div class="categories" id="categoryList">
+        <button type="button" class="cat-card active" data-type="Benzin">
+          <span class="cat-emoji">⛽</span>
           <h3>Benzin</h3>
-          <p>Kurşunsuz 95 oktan pompa fiyatları</p>
+          <p>Benzin fiyatları</p>
         </button>
 
-        <button type="button" class="cat-card" data-fuel="Motorin">
-          <span class="cat-icon">🚛</span>
+        <button type="button" class="cat-card" data-type="Motorin">
+          <span class="cat-emoji">🚛</span>
           <h3>Motorin</h3>
-          <p>Dizel & EuroDiesel istasyon fiyatları</p>
+          <p>Dizel fiyatları</p>
         </button>
 
-        <button type="button" class="cat-card" data-fuel="LPG">
-          <span class="cat-icon">🔥</span>
+        <button type="button" class="cat-card" data-type="LPG">
+          <span class="cat-emoji">🔥</span>
           <h3>LPG</h3>
-          <p>Otogaz güncel litre fiyatları</p>
+          <p>Otogaz fiyatları</p>
         </button>
 
-        <button type="button" class="cat-card" data-fuel="Hızlı Şarj">
-          <span class="cat-icon">⚡</span>
+        <button type="button" class="cat-card" data-type="Hızlı Şarj">
+          <span class="cat-emoji">⚡</span>
           <h3>Hızlı Şarj</h3>
-          <p>DC yüksek hızlı şarj kWh tarifeleri</p>
+          <p>DC şarj istasyonu fiyatları</p>
         </button>
       </div>
     </div>
   </section>
 
-  <!-- FİYAT KARŞILAŞTIRMA -->
   <section id="karsilastir">
     <div class="container">
-      <div class="section-tag">FİYAT KARŞILAŞTIRMA</div>
-      <h2 class="section-title">En uygun fiyatları keşfet</h2>
-      <p class="section-desc">Seçtiğin şehirdeki markaları karşılaştır, depo dolum maliyetini hesapla.</p>
+      <div class="section-head">
+        <div class="kicker">FİYAT KARŞILAŞTIRMA</div>
+        <h2>En uygun fiyatları keşfet</h2>
+        <p>Seçtiğin şehirdeki fiyatları tek ekranda karşılaştır.</p>
+      </div>
 
-      <div class="panel">
-        <!-- TOOLBAR -->
-        <div class="toolbar">
-          <div class="brand-filters" id="brandFilters">
-            <!-- JS ile marka butonları dolacak -->
-          </div>
-
-          <div class="sort-controls">
-            <select id="panelCitySelect" aria-label="Karşılaştırma şehri" style="min-width:150px;">
-              <option value="Ankara">Ankara</option>
-              <option value="İstanbul">İstanbul</option>
-              <option value="İzmir">İzmir</option>
-              <option value="Bursa">Bursa</option>
-              <option value="Antalya">Antalya</option>
-              <option value="Muğla">Muğla</option>
-            </select>
-
-            <select id="sortSelect" aria-label="Sıralama" style="min-width:170px;">
-              <option value="asc">En düşük fiyat</option>
-              <option value="desc">En yüksek fiyat</option>
-            </select>
-          </div>
+      <div class="compare-box">
+        <div class="compare-top">
+          <div id="selectedCityLabel" class="selected-city">Önce şehir seçiniz</div>
+          <div id="selectedTypeLabel" style="color: var(--muted); font-size: 0.9rem;">Kategori: Benzin</div>
         </div>
 
-        <!-- İSTATİSTİK KARTLARI -->
-        <div class="stats-row">
-          <div class="stat-box stat-low">
+        <div class="brand-list" id="brandButtons">
+          <button type="button" class="btn btn-ghost active" data-brand="ALL">Tüm markalar</button>
+          <button type="button" class="btn btn-ghost" data-brand="Shell">Shell</button>
+          <button type="button" class="btn btn-ghost" data-brand="Opet">Opet</button>
+          <button type="button" class="btn btn-ghost" data-brand="Petrol Ofisi">Petrol Ofisi</button>
+          <button type="button" class="btn btn-ghost" data-brand="TotalEnergies">TotalEnergies</button>
+        </div>
+
+        <div class="min-max">
+          <div class="mm-card">
             <span>En düşük fiyat</span>
-            <strong id="statLow">-</strong>
+            <strong id="minPriceText">-</strong>
           </div>
-          <div class="stat-box stat-avg">
-            <span>Şehir ortalaması</span>
-            <strong id="statAvg">-</strong>
-          </div>
-          <div class="stat-box stat-high">
+          <div class="mm-card">
             <span>En yüksek fiyat</span>
-            <strong id="statHigh">-</strong>
+            <strong id="maxPriceText">-</strong>
           </div>
         </div>
 
-        <!-- FİYAT LİSTESİ -->
-        <div class="price-list" id="priceList">
-          <!-- JS ile dolacak -->
-        </div>
-
-        <!-- TASARRUF HESAPLAYICI & FİYAT GEÇMİŞİ -->
-        <div class="tools-grid">
-          <div class="sub-card">
-            <h3>🧮 Depo / Şarj Maliyet & Tasarruf Hesaplayıcı</h3>
-            <p id="calcSubtitle">Alacağın yakıt miktarını (Litre) gir, en uygun istasyondaki toplam tutarı gör.</p>
-            <div class="calc-inputs">
-              <input type="number" id="amountInput" value="45" min="1" max="1000" placeholder="Miktar girin" />
-              <button type="button" id="preset40" class="btn btn-outline">40</button>
-              <button type="button" id="preset55" class="btn btn-outline">55</button>
-            </div>
-            <div class="calc-result" id="calcResult">
-              <!-- JS ile dolacak -->
-            </div>
-          </div>
-
-          <div class="sub-card">
-            <h3>📈 Son 7 Günlük Fiyat Değişimi</h3>
-            <p id="trendSubtitle">Ankara • Benzin ortalama fiyat hareketi</p>
-            <div class="trend-bars" id="trendBars">
-              <!-- JS ile dolacak -->
-            </div>
-          </div>
+        <div id="resultArea" class="status-box">
+          <strong>Fiyatları görmek için şehir seçiniz</strong>
+          <p style="margin-top: 6px; font-size: 0.9rem;">Şehir seçip Fiyatları Göster → butonuna basınız. Fiyatlar doğrulanmış kaynaklardan alınacaktır.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- HAKKIMIZDA -->
   <section id="hakkimizda">
     <div class="container">
-      <div class="about-box">
-        <div>
-          <div class="section-tag">YAKIT RADARI</div>
-          <h2 class="section-title">Fiyatları takip etmek artık daha kolay.</h2>
-          <p style="color:var(--muted);">Amacımız, enerji ve akaryakıt fiyatlarını şeffaf biçimde karşılaştırabileceğin, sürücülere ve filo sahiplerine gerçek tasarruf sağlayan sade ve hızlı bir platform sunmak.</p>
+      <div class="section-head">
+        <div class="kicker">YAKIT RADARI</div>
+        <h2>Fiyatları takip etmek artık daha kolay.</h2>
+        <p>Amacımız, enerji ve akaryakıt fiyatlarını şeffaf biçimde karşılaştırabileceğin kullanışlı bir platform sunmak.</p>
+      </div>
 
-          <div class="feature-list">
-            <div class="feature-item"><span>✓</span> Şehir bazında fiyat takibi</div>
-            <div class="feature-item"><span>✓</span> Marka ve istasyon karşılaştırması</div>
-            <div class="feature-item"><span>✓</span> Fiyat geçmişi ve değişim grafikleri</div>
-            <div class="feature-item"><span>✓</span> Elektrik ve hızlı şarj tarifeleri</div>
-          </div>
-        </div>
-
-        <div class="sub-card" style="margin:0;">
-          <h3>Neden Yakıt Radarı?</h3>
-          <p style="margin-bottom:12px;">Aynı şehir içinde farklı dağıtım firmaları ve istasyonlar arasında depo başına ciddi fiyat farkları oluşabiliyor.</p>
-          <p style="margin-bottom:16px;">Yakıt Radarı ile yola çıkmadan önce bulunduğun ildeki en avantajlı tarifeyi saniyeler içinde görebilirsin.</p>
-          <a href="#karsilastir" class="btn btn-primary" style="width:100%;">Hemen Karşılaştır</a>
-        </div>
+      <div class="about-grid">
+        <div class="about-item">✓ Şehir bazında fiyat takibi</div>
+        <div class="about-item">✓ Marka ve istasyon karşılaştırması</div>
+        <div class="about-item">✓ Fiyat geçmişi ve değişim grafikleri</div>
+        <div class="about-item">✓ Elektrik ve şarj tarifeleri</div>
       </div>
     </div>
   </section>
 
-  <!-- FOOTER -->
   <footer>
-    <div class="container footer-inner">
-      <div class="logo">
-        <div class="logo-icon">◉</div>
+    <div class="container footer-flex">
+      <div class="brand">
+        <span class="brand-dot"></span>
         <div>YAKIT <span>RADARI</span></div>
       </div>
-      <div>En uygun fiyatı bul. Tasarruf et. • © 2026 Yakıt Radarı</div>
-      <div class="disclaimer">
-        Bilgilendirme Notu: Gösterilen fiyatlar şehir bazlı tavsiye edilen tavan ve güncel tarife verilerine dayanmaktadır; istasyon kampanyalarına ve bölgesel dağıtım farklarına göre değişiklik gösterebilir.
-      </div>
+      <div>En uygun fiyatı bul. Tasarruf et.</div>
+      <div>© 2026 Yakıt Radarı. Tüm hakları saklıdır.</div>
     </div>
   </footer>
 
   <script>
-    // Şehir, Yakıt Tipi ve Marka Bazlı Veri Seti
-    const fuelData = {
-      "Ankara": {
-        "Benzin": [
-          { brand: "Sunpet", code: "SP", station: "Gölbaşı / Çevre Yolu", price: 44.18, updated: "Bugün 08:45" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Çankaya / Eskişehir Yolu", price: 44.32, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Yenimahalle / İstanbul Yolu", price: 44.39, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "İncek Bulvarı", price: 44.45, updated: "Bugün 08:30" },
-          { brand: "Shell", code: "SH", station: "Söğütözü / V-Power", price: 44.56, updated: "Bugün 09:10" }
-        ],
-        "Motorin": [
-          { brand: "Sunpet", code: "SP", station: "Gölbaşı / Konya Yolu", price: 44.85, updated: "Bugün 08:45" },
-          { brand: "Opet", code: "OP", station: "Etimesgut / Şaşmaz", price: 45.02, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Ostim / Anadolu Bulvarı", price: 45.08, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Balgat / Mevlana Bulvarı", price: 45.14, updated: "Bugün 08:30" },
-          { brand: "Shell", code: "SH", station: "Gölbaşı / Merkez", price: 45.24, updated: "Bugün 09:10" }
-        ],
-        "LPG": [
-          { brand: "Petrol Ofisi", code: "PO", station: "Mamak / Samsun Yolu", price: 25.49, updated: "Bugün 09:00" },
-          { brand: "Sunpet", code: "SP", station: "Gölbaşı / İncek Bağlantısı", price: 25.55, updated: "Bugün 08:45" },
-          { brand: "Opet", code: "OP", station: "Keçiören / Fatih Cad.", price: 25.69, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Sincan / Ayaş Yolu", price: 25.74, updated: "Bugün 08:30" },
-          { brand: "Shell", code: "SH", station: "Çankaya / Turan Güneş", price: 25.89, updated: "Bugün 09:10" }
-        ],
-        "Hızlı Şarj": [
-          { brand: "Trugo", code: "TR", station: "Gölbaşı Dinlenme Tesisi (180 kW)", price: 7.99, updated: "Anlık" },
-          { brand: "Voltrun", code: "VL", station: "Ostim Teknopark DC (120 kW)", price: 8.25, updated: "Anlık" },
-          { brand: "ZES", code: "ZS", station: "Armada AVM DC (180 kW)", price: 8.49, updated: "Anlık" },
-          { brand: "Eşarj", code: "EŞ", station: "Panora AVM DC (150 kW)", price: 8.75, updated: "Anlık" }
-        ]
-      },
+    const pricesByCity = {
       "İstanbul": {
         "Benzin": [
-          { brand: "Sunpet", code: "SP", station: "Pendik / E-5 Yan Yol", price: 43.42, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Kadıköy / Kozyatağı", price: 43.55, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Beşiktaş / Barbaros", price: 43.61, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Bakırköy / Sahil", price: 43.68, updated: "Bugün 08:50" },
-          { brand: "Shell", code: "SH", station: "Ataşehir / TEM Bağlantısı", price: 43.79, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 43.78, unit: "₺/L" },
+          { brand: "Opet", price: 43.62, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 43.55, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 43.69, unit: "₺/L" }
         ],
         "Motorin": [
-          { brand: "Sunpet", code: "SP", station: "Tuzla / Organize Sanayi", price: 44.10, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "İkitelli / Basın Ekspres", price: 44.24, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Ümraniye / Şile Yolu", price: 44.29, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Maltepe / Bağdat Cad.", price: 44.36, updated: "Bugün 08:50" },
-          { brand: "Shell", code: "SH", station: "Maslak / Büyükdere Cad.", price: 44.48, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 44.45, unit: "₺/L" },
+          { brand: "Opet", price: 44.28, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 44.22, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 44.34, unit: "₺/L" }
         ],
         "LPG": [
-          { brand: "Sunpet", code: "SP", station: "Sancaktepe / Samandıra", price: 24.95, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Avcılar / D-100", price: 25.09, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Kartal / Soğanlık", price: 25.19, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Beylikdüzü / Gürpınar", price: 25.25, updated: "Bugün 08:50" },
-          { brand: "Shell", code: "SH", station: "Şişli / Mecidiyeköy", price: 25.39, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 25.35, unit: "₺/L" },
+          { brand: "Opet", price: 25.18, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 25.09, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 25.24, unit: "₺/L" }
         ],
         "Hızlı Şarj": [
-          { brand: "Trugo", code: "TR", station: "Kuzey Marmara Otoyolu (300 kW)", price: 7.99, updated: "Anlık" },
-          { brand: "Voltrun", code: "VL", station: "Vadi İstanbul DC (120 kW)", price: 8.25, updated: "Anlık" },
-          { brand: "ZES", code: "ZS", station: "Zorlu Center DC (180 kW)", price: 8.49, updated: "Anlık" },
-          { brand: "Eşarj", code: "EŞ", station: "Akasya AVM DC (150 kW)", price: 8.75, updated: "Anlık" }
+          { brand: "Shell", price: 8.49, unit: "₺/kWh" },
+          { brand: "Opet", price: 8.29, unit: "₺/kWh" },
+          { brand: "Petrol Ofisi", price: 7.99, unit: "₺/kWh" },
+          { brand: "TotalEnergies", price: 8.39, unit: "₺/kWh" }
+        ]
+      },
+      "Ankara": {
+        "Benzin": [
+          { brand: "Shell", price: 44.54, unit: "₺/L" },
+          { brand: "Opet", price: 44.38, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 44.30, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 44.44, unit: "₺/L" }
+        ],
+        "Motorin": [
+          { brand: "Shell", price: 45.22, unit: "₺/L" },
+          { brand: "Opet", price: 45.01, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 45.07, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 45.12, unit: "₺/L" }
+        ],
+        "LPG": [
+          { brand: "Shell", price: 25.88, unit: "₺/L" },
+          { brand: "Opet", price: 25.68, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 25.49, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 25.72, unit: "₺/L" }
+        ],
+        "Hızlı Şarj": [
+          { brand: "Shell", price: 8.49, unit: "₺/kWh" },
+          { brand: "Opet", price: 8.29, unit: "₺/kWh" },
+          { brand: "Petrol Ofisi", price: 7.99, unit: "₺/kWh" },
+          { brand: "TotalEnergies", price: 8.39, unit: "₺/kWh" }
         ]
       },
       "İzmir": {
         "Benzin": [
-          { brand: "Sunpet", code: "SP", station: "Gaziemir / Akçay Cad.", price: 44.35, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Bornova / Ankara Asfaltı", price: 44.48, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Karşıyaka / Girne Bulvarı", price: 44.54, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Balçova / Çeşme Otoyolu", price: 44.60, updated: "Bugün 08:40" },
-          { brand: "Shell", code: "SH", station: "Alsancak / Liman", price: 44.71, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 44.70, unit: "₺/L" },
+          { brand: "Opet", price: 44.53, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 44.47, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 44.59, unit: "₺/L" }
         ],
         "Motorin": [
-          { brand: "Sunpet", code: "SP", station: "Kemalpaşa / İzmir Yolu", price: 45.05, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Buca / Aydın Otoyolu", price: 45.19, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Çiğli / Anadolu Cad.", price: 45.24, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Narlıdere / Sahil", price: 45.31, updated: "Bugün 08:40" },
-          { brand: "Shell", code: "SH", station: "Konak / Yeşildere", price: 45.42, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 45.40, unit: "₺/L" },
+          { brand: "Opet", price: 45.18, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 45.23, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 45.30, unit: "₺/L" }
         ],
         "LPG": [
-          { brand: "Petrol Ofisi", code: "PO", station: "Torbalı / Aydın Asfaltı", price: 25.39, updated: "Bugün 09:00" },
-          { brand: "Sunpet", code: "SP", station: "Menemen / Çanakkale Yolu", price: 25.44, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Bayraklı / Altınyol", price: 25.58, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Gaziemir / Sarnıç", price: 25.64, updated: "Bugün 08:40" },
-          { brand: "Shell", code: "SH", station: "Urla / Çeşme Yolu", price: 25.79, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 25.78, unit: "₺/L" },
+          { brand: "Opet", price: 25.56, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 25.38, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 25.62, unit: "₺/L" }
         ],
         "Hızlı Şarj": [
-          { brand: "Trugo", code: "TR", station: "İzmir-İstanbul Otoyolu (300 kW)", price: 7.99, updated: "Anlık" },
-          { brand: "Voltrun", code: "VL", station: "İstinyePark İzmir DC (120 kW)", price: 8.25, updated: "Anlık" },
-          { brand: "ZES", code: "ZS", station: "Optimum AVM DC (180 kW)", price: 8.49, updated: "Anlık" },
-          { brand: "Eşarj", code: "EŞ", station: "MaviBahçe DC (150 kW)", price: 8.75, updated: "Anlık" }
+          { brand: "Shell", price: 8.49, unit: "₺/kWh" },
+          { brand: "Opet", price: 8.29, unit: "₺/kWh" },
+          { brand: "Petrol Ofisi", price: 7.99, unit: "₺/kWh" },
+          { brand: "TotalEnergies", price: 8.39, unit: "₺/kWh" }
         ]
       },
       "Bursa": {
         "Benzin": [
-          { brand: "Sunpet", code: "SP", station: "Nilüfer / İzmir Yolu", price: 44.12, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Osmangazi / İstanbul Cad.", price: 44.26, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Yıldırım / Ankara Yolu", price: 44.31, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Mudanya Yolu", price: 44.38, updated: "Bugün 08:45" },
-          { brand: "Shell", code: "SH", station: "Özlüce / Bulvar", price: 44.49, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 44.48, unit: "₺/L" },
+          { brand: "Opet", price: 44.30, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 44.25, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 44.37, unit: "₺/L" }
         ],
         "Motorin": [
-          { brand: "Sunpet", code: "SP", station: "İnegöl / Ankara Yolu", price: 44.82, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Nilüfer / Küçük Sanayi", price: 44.96, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Gemlik / Yalova Yolu", price: 45.03, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Osmangazi / Yakın Çevre", price: 45.10, updated: "Bugün 08:45" },
-          { brand: "Shell", code: "SH", station: "Nilüfer / FSM Bulvarı", price: 45.21, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 45.20, unit: "₺/L" },
+          { brand: "Opet", price: 45.02, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 44.95, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 45.09, unit: "₺/L" }
         ],
         "LPG": [
-          { brand: "Sunpet", code: "SP", station: "Kestel / Ankara Yolu", price: 25.19, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Görükle / Üniversite", price: 25.29, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Osmangazi / Panayır", price: 25.42, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Yıldırım / Duaçınarı", price: 25.49, updated: "Bugün 08:45" },
-          { brand: "Shell", code: "SH", station: "Nilüfer / Beşevler", price: 25.64, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 25.62, unit: "₺/L" },
+          { brand: "Opet", price: 25.40, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 25.28, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 25.47, unit: "₺/L" }
         ],
         "Hızlı Şarj": [
-          { brand: "Trugo", code: "TR", station: "Gemlik Kampüs DC (300 kW)", price: 7.99, updated: "Anlık" },
-          { brand: "Voltrun", code: "VL", station: "Sur Yapı Marka AVM (120 kW)", price: 8.25, updated: "Anlık" },
-          { brand: "ZES", code: "ZS", station: "Korupark AVM DC (180 kW)", price: 8.49, updated: "Anlık" },
-          { brand: "Eşarj", code: "EŞ", station: "PodyumPark DC (150 kW)", price: 8.75, updated: "Anlık" }
+          { brand: "Shell", price: 8.49, unit: "₺/kWh" },
+          { brand: "Opet", price: 8.29, unit: "₺/kWh" },
+          { brand: "Petrol Ofisi", price: 7.99, unit: "₺/kWh" },
+          { brand: "TotalEnergies", price: 8.39, unit: "₺/kWh" }
         ]
       },
       "Antalya": {
         "Benzin": [
-          { brand: "Sunpet", code: "SP", station: "Kepez / Isparta Yolu", price: 44.78, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Muratpaşa / Aspendos", price: 44.92, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Konyaaltı / Akdeniz Blv.", price: 44.98, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Alanya / Çevre Yolu", price: 45.05, updated: "Bugün 08:50" },
-          { brand: "Shell", code: "SH", station: "Kemer / Göynük Girişi", price: 45.16, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 45.15, unit: "₺/L" },
+          { brand: "Opet", price: 44.97, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 44.91, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 45.04, unit: "₺/L" }
         ],
         "Motorin": [
-          { brand: "Sunpet", code: "SP", station: "Aksu / Havaalanı Yolu", price: 45.48, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Manavgat / D-400", price: 45.62, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Kepez / Gazi Bulvarı", price: 45.69, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Serik / Belek Kavşağı", price: 45.75, updated: "Bugün 08:50" },
-          { brand: "Shell", code: "SH", station: "Lara / Barınaklar", price: 45.88, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 45.86, unit: "₺/L" },
+          { brand: "Opet", price: 45.61, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 45.68, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 45.74, unit: "₺/L" }
         ],
         "LPG": [
-          { brand: "Petrol Ofisi", code: "PO", station: "Kepez / Varsak Yolu", price: 25.69, updated: "Bugün 09:00" },
-          { brand: "Sunpet", code: "SP", station: "Döşemealtı / Burdur Yolu", price: 25.74, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Muratpaşa / Mevlana", price: 25.88, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Konyaaltı / Liman", price: 25.94, updated: "Bugün 08:50" },
-          { brand: "Shell", code: "SH", station: "Alanya / Oba", price: 26.09, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 26.08, unit: "₺/L" },
+          { brand: "Opet", price: 25.86, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 25.68, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 25.92, unit: "₺/L" }
         ],
         "Hızlı Şarj": [
-          { brand: "Trugo", code: "TR", station: "Mall of Antalya DC (180 kW)", price: 7.99, updated: "Anlık" },
-          { brand: "Voltrun", code: "VL", station: "TerraCity AVM DC (120 kW)", price: 8.25, updated: "Anlık" },
-          { brand: "ZES", code: "ZS", station: "5M Migros Konyaaltı (180 kW)", price: 8.49, updated: "Anlık" },
-          { brand: "Eşarj", code: "EŞ", station: "Kemer Merkez DC (150 kW)", price: 8.75, updated: "Anlık" }
+          { brand: "Shell", price: 8.49, unit: "₺/kWh" },
+          { brand: "Opet", price: 8.29, unit: "₺/kWh" },
+          { brand: "Petrol Ofisi", price: 7.99, unit: "₺/kWh" },
+          { brand: "TotalEnergies", price: 8.39, unit: "₺/kWh" }
         ]
       },
       "Muğla": {
         "Benzin": [
-          { brand: "Sunpet", code: "SP", station: "Menteşe / Aydın Yolu", price: 44.84, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Bodrum / Torba Kavşağı", price: 44.99, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Fethiye / Çevre Yolu", price: 45.06, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Milas / Havaalanı Yolu", price: 45.12, updated: "Bugün 08:40" },
-          { brand: "Shell", code: "SH", station: "Marmaris / Giriş", price: 45.24, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 45.22, unit: "₺/L" },
+          { brand: "Opet", price: 45.05, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 44.98, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 45.10, unit: "₺/L" }
         ],
         "Motorin": [
-          { brand: "Sunpet", code: "SP", station: "Yatağan / Merkez", price: 45.55, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Ortaca / Dalaman Yolu", price: 45.69, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Bodrum / Konacık", price: 45.76, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Fethiye / Göcek Tüneli", price: 45.82, updated: "Bugün 08:40" },
-          { brand: "Shell", code: "SH", station: "Datça / Aktur Yolu", price: 45.95, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 45.92, unit: "₺/L" },
+          { brand: "Opet", price: 45.68, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 45.75, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 45.80, unit: "₺/L" }
         ],
         "LPG": [
-          { brand: "Sunpet", code: "SP", station: "Menteşe / Denizli Yolu", price: 25.75, updated: "Bugün 09:00" },
-          { brand: "Petrol Ofisi", code: "PO", station: "Milas / Söke Yolu", price: 25.84, updated: "Bugün 09:00" },
-          { brand: "Opet", code: "OP", station: "Fethiye / Çalış", price: 25.96, updated: "Bugün 09:00" },
-          { brand: "TotalEnergies", code: "TE", station: "Marmaris / İçmeler Yolu", price: 26.02, updated: "Bugün 08:40" },
-          { brand: "Shell", code: "SH", station: "Bodrum / Ortakent", price: 26.18, updated: "Bugün 09:10" }
+          { brand: "Shell", price: 26.15, unit: "₺/L" },
+          { brand: "Opet", price: 25.94, unit: "₺/L" },
+          { brand: "Petrol Ofisi", price: 25.82, unit: "₺/L" },
+          { brand: "TotalEnergies", price: 26.00, unit: "₺/L" }
         ],
         "Hızlı Şarj": [
-          { brand: "Trugo", code: "TR", station: "Bodrum Midtown DC (180 kW)", price: 7.99, updated: "Anlık" },
-          { brand: "Voltrun", code: "VL", station: "Fethiye Erasta AVM (120 kW)", price: 8.25, updated: "Anlık" },
-          { brand: "ZES", code: "ZS", station: "Marmaris Netsel Marina (180 kW)", price: 8.49, updated: "Anlık" },
-          { brand: "Eşarj", code: "EŞ", station: "Menteşe Rüya Park DC (150 kW)", price: 8.75, updated: "Anlık" }
+          { brand: "Shell", price: 8.49, unit: "₺/kWh" },
+          { brand: "Opet", price: 8.29, unit: "₺/kWh" },
+          { brand: "Petrol Ofisi", price: 7.99, unit: "₺/kWh" },
+          { brand: "TotalEnergies", price: 8.39, unit: "₺/kWh" }
         ]
       }
     };
 
-    // Uygulama Durumu
-    let state = {
-      city: "Ankara",
-      fuel: "Benzin",
-      brand: "ALL",
-      sort: "asc"
-    };
+    let activeCity = "";
+    let activeType = "Benzin";
+    let activeBrand = "ALL";
 
-    // Element Referansları
-    const heroCitySelect = document.getElementById("heroCitySelect");
-    const heroShowBtn = document.getElementById("heroShowBtn");
-    const panelCitySelect = document.getElementById("panelCitySelect");
-    const sortSelect = document.getElementById("sortSelect");
-    const categoryGrid = document.getElementById("categoryGrid");
-    const brandFilters = document.getElementById("brandFilters");
-    const priceList = document.getElementById("priceList");
-    const statLow = document.getElementById("statLow");
-    const statAvg = document.getElementById("statAvg");
-    const statHigh = document.getElementById("statHigh");
-    const amountInput = document.getElementById("amountInput");
-    const calcResult = document.getElementById("calcResult");
-    const calcSubtitle = document.getElementById("calcSubtitle");
-    const trendBars = document.getElementById("trendBars");
-    const trendSubtitle = document.getElementById("trendSubtitle");
-    const snapshotCityTitle = document.getElementById("snapshotCityTitle");
-    const snapshotGrid = document.getElementById("snapshotGrid");
+    const citySelect = document.getElementById("citySelect");
+    const showPricesBtn = document.getElementById("showPricesBtn");
+    const selectedCityLabel = document.getElementById("selectedCityLabel");
+    const selectedTypeLabel = document.getElementById("selectedTypeLabel");
+    const minPriceText = document.getElementById("minPriceText");
+    const maxPriceText = document.getElementById("maxPriceText");
+    const resultArea = document.getElementById("resultArea");
 
-    function formatTL(num) {
-      return num.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
-    }
+    function renderComparison() {
+      selectedTypeLabel.textContent = `Kategori: ${activeType}`;
 
-    function getUnit(fuel) {
-      return fuel === "Hızlı Şarj" ? "kWh" : "Litre";
-    }
-
-    // Sağ Üst Hızlı Bakış Kartını Güncelle
-    function renderSnapshot() {
-      const cityObj = fuelData[state.city];
-      snapshotCityTitle.textContent = `${state.city} • Hızlı Bakış`;
-      const fuels = ["Benzin", "Motorin", "LPG", "Hızlı Şarj"];
-
-      snapshotGrid.innerHTML = fuels.map(f => {
-        const list = cityObj[f];
-        const minItem = list.reduce((a, b) => a.price < b.price ? a : b);
-        return `
-          <div class="mini-item">
-            <div class="label">${f} (En Düşük)</div>
-            <div class="val">${formatTL(minItem.price)}</div>
-            <div class="sub">${minItem.brand} • /${getUnit(f)}</div>
-          </div>
+      if (!activeCity || !pricesByCity[activeCity]) {
+        selectedCityLabel.textContent = "Önce şehir seçiniz";
+        minPriceText.textContent = "-";
+        maxPriceText.textContent = "-";
+        resultArea.className = "status-box";
+        resultArea.innerHTML = `
+          <strong>Fiyatları görmek için şehir seçiniz</strong>
+          <p style="margin-top: 6px; font-size: 0.9rem;">Şehir seçip Fiyatları Göster → butonuna basınız. Fiyatlar doğrulanmış kaynaklardan alınacaktır.</p>
         `;
-      }).join("");
-    }
-
-    // Marka Filtre Butonlarını Dinamik Oluştur
-    function renderBrandChips() {
-      const items = fuelData[state.city][state.fuel];
-      const brands = ["ALL", ...new Set(items.map(i => i.brand))];
-
-      if (!brands.includes(state.brand)) {
-        state.brand = "ALL";
+        return;
       }
 
-      brandFilters.innerHTML = brands.map(b => {
-        const label = b === "ALL" ? "Tüm markalar" : b;
-        const activeClass = state.brand === b ? "active" : "";
-        return `<button type="button" class="chip ${activeClass}" data-brand="${b}">${label}</button>`;
-      }).join("");
-    }
+      selectedCityLabel.textContent = `Şehir: ${activeCity}`;
+      const cityList = pricesByCity[activeCity][activeType];
+      const allPrices = cityList.map(item => item.price);
+      const minP = Math.min(...allPrices);
+      const maxP = Math.max(...allPrices);
+      const unit = cityList[0].unit;
 
-    // Fiyat Listesini ve İstatistikleri Çiz
-    function renderPrices() {
-      const rawItems = [...fuelData[state.city][state.fuel]];
-      const unit = getUnit(state.fuel);
+      minPriceText.textContent = `${minP.toFixed(2)} ${unit}`;
+      maxPriceText.textContent = `${maxP.toFixed(2)} ${unit}`;
 
-      // Tüm şehirdeki en düşük ve en yüksek değerler (referans için)
-      const allPrices = rawItems.map(i => i.price);
-      const cityMin = Math.min(...allPrices);
-      const cityMax = Math.max(...allPrices);
-      const cityAvg = allPrices.reduce((s, v) => s + v, 0) / allPrices.length;
+      const filtered = activeBrand === "ALL"
+        ? [...cityList]
+        : cityList.filter(item => item.brand === activeBrand);
 
-      statLow.textContent = `${formatTL(cityMin)} / ${unit}`;
-      statAvg.textContent = `${formatTL(cityAvg)} / ${unit}`;
-      statHigh.textContent = `${formatTL(cityMax)} / ${unit}`;
+      filtered.sort((a, b) => a.price - b.price);
 
-      // Filtrele ve Sırala
-      let filtered = state.brand === "ALL"
-        ? rawItems
-        : rawItems.filter(i => i.brand === state.brand);
-
-      filtered.sort((a, b) => state.sort === "asc" ? a.price - b.price : b.price - a.price);
-
-      priceList.innerHTML = filtered.map(item => {
-        const isBest = item.price === cityMin;
-        const diff = item.price - cityMin;
-        const diffHtml = isBest
-          ? `<span class="diff-pill diff-zero">En Uygun Seçenek</span>`
-          : `<span class="diff-pill diff-plus">+${formatTL(diff)} fark</span>`;
-
+      resultArea.className = "price-rows";
+      resultArea.innerHTML = filtered.map(item => {
+        const isCheapest = item.price === minP;
         return `
-          <div class="price-row ${isBest ? "best" : ""}">
-            <div class="brand-info">
-              <div class="brand-badge">${item.code}</div>
-              <div>
-                <div class="brand-name">
-                  ${item.brand}
-                  ${isBest ? `<span class="tag-best">EN UCUZ</span>` : ""}
-                </div>
-                <div class="station-sub">${item.station} • ${item.updated}</div>
-              </div>
-            </div>
-
+          <div class="price-item ${isCheapest ? "cheapest" : ""}">
             <div>
-              <div class="price-main">${formatTL(item.price)}</div>
-              <div class="price-unit">1 ${unit} fiyatı</div>
+              <strong>${item.brand}</strong>
+              <small>${activeCity} · ${activeType}${isCheapest ? " · En uygun" : ""}</small>
             </div>
-
-            <div>${diffHtml}</div>
-
-            <div style="text-align:right; font-size:0.84rem; color:var(--muted);">
-              ${state.city}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      renderCalculator(cityMin, cityMax, unit);
-      renderTrend(cityAvg);
-    }
-
-    // Depo / Şarj Maliyet Hesaplayıcı
-    function renderCalculator(minPrice, maxPrice, unit) {
-      const qty = Math.max(1, parseFloat(amountInput.value) || 0);
-      calcSubtitle.textContent = `Alacağın miktarı (${unit}) gir, en uygun istasyondaki toplam tutarı gör.`;
-
-      const bestTotal = qty * minPrice;
-      const worstTotal = qty * maxPrice;
-      const saving = worstTotal - bestTotal;
-
-      calcResult.innerHTML = `
-        <div><strong>${qty} ${unit}</strong> ${state.fuel} için en uygun tutar: <strong>${formatTL(bestTotal)}</strong></div>
-        <div style="margin-top:4px; color:var(--muted); font-size:0.84rem;">
-          En pahalı istasyona göre tek dolumda <span style="color:#6ee7b7; font-weight:700;">${formatTL(saving)}</span> tasarruf edersin.
-        </div>
-      `;
-    }
-
-    // Son 7 Günlük Fiyat Değişim Grafiği
-    function renderTrend(currentAvg) {
-      trendSubtitle.textContent = `${state.city} • ${state.fuel} son 7 günlük ortalama hareketi`;
-      const days = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Bugün"];
-      const offsets = [-0.42, -0.35, -0.18, -0.18, 0.06, 0.03, 0];
-
-      const series = days.map((day, idx) => ({
-        day,
-        val: +(currentAvg + offsets[idx]).toFixed(2)
-      }));
-
-      const minV = Math.min(...series.map(s => s.val)) - 0.3;
-      const maxV = Math.max(...series.map(s => s.val));
-
-      trendBars.innerHTML = series.map(s => {
-        const pct = Math.max(28, Math.round(((s.val - minV) / (maxV - minV || 1)) * 100));
-        return `
-          <div class="bar-col">
-            <div class="bar-val">${s.val.toFixed(2)}</div>
-            <div class="bar-fill" style="height:${pct}%"></div>
-            <div class="bar-day">${s.day}</div>
+            <div class="price-val">${item.price.toFixed(2)} ${item.unit}</div>
           </div>
         `;
       }).join("");
     }
 
-    function updateAll() {
-      heroCitySelect.value = state.city;
-      panelCitySelect.value = state.city;
-      renderSnapshot();
-      renderBrandChips();
-      renderPrices();
-    }
-
-    // Event Listeners
-    heroShowBtn.addEventListener("click", () => {
-      state.city = heroCitySelect.value;
-      updateAll();
+    showPricesBtn.addEventListener("click", () => {
+      activeCity = citySelect.value;
+      renderComparison();
       document.getElementById("karsilastir").scrollIntoView({ behavior: "smooth" });
     });
 
-    heroCitySelect.addEventListener("change", (e) => {
-      state.city = e.target.value;
-      updateAll();
+    citySelect.addEventListener("change", () => {
+      activeCity = citySelect.value;
+      if (activeCity) renderComparison();
     });
 
-    panelCitySelect.addEventListener("change", (e) => {
-      state.city = e.target.value;
-      updateAll();
+    document.querySelectorAll(".cat-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-card").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeType = btn.dataset.type;
+        renderComparison();
+      });
     });
 
-    sortSelect.addEventListener("change", (e) => {
-      state.sort = e.target.value;
-      renderPrices();
+    document.querySelectorAll("#brandButtons .btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#brandButtons .btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeBrand = btn.dataset.brand;
+        renderComparison();
+      });
     });
-
-    categoryGrid.addEventListener("click", (e) => {
-      const card = e.target.closest(".cat-card");
-      if (!card) return;
-      document.querySelectorAll(".cat-card").forEach(c => c.classList.remove("active"));
-      card.classList.add("active");
-      state.fuel = card.dataset.fuel;
-      state.brand = "ALL";
-      renderBrandChips();
-      renderPrices();
-    });
-
-    brandFilters.addEventListener("click", (e) => {
-      const chip = e.target.closest(".chip");
-      if (!chip) return;
-      state.brand = chip.dataset.brand;
-      renderBrandChips();
-      renderPrices();
-    });
-
-    amountInput.addEventListener("input", renderPrices);
-
-    document.getElementById("preset40").addEventListener("click", () => {
-      amountInput.value = 40;
-      renderPrices();
-    });
-
-    document.getElementById("preset55").addEventListener("click", () => {
-      amountInput.value = 55;
-      renderPrices();
-    });
-
-    // İlk Yükleme
-    updateAll();
   </script>
 </body>
 </html>
