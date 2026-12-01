@@ -11,10 +11,13 @@ const cityIds = {};
 
 const API_BASE = "https://yakit-radari-api.cafercelik0319.workers.dev";
 
-const FUEL_BRANDS = [
+const LIQUID_FUEL_BRANDS = [
   "Petrol Ofisi", "Opet", "Shell", "TotalEnergies", "Aytemiz", "Sunpet",
   "M Oil", "Lukoil", "Kadoil", "Alpet", "GO", "Bpet", "Soil", "Parkoil",
-  "Türkiye Petrolleri", "Hypco", "Qplus", "Class Oil",
+  "Türkiye Petrolleri", "Hypco", "Qplus", "Class Oil"
+];
+
+const LPG_ONLY_BRANDS = [
   "Aygaz", "Milangaz", "İpragaz", "Mogaz", "Likitgaz", "Bütangaz"
 ];
 
@@ -25,17 +28,42 @@ const CHARGING_BRANDS = [
   "RHG Enertürk", "AOSTECHNOLOGY"
 ];
 
+function isBlockedBrand(name) {
+  const n = String(name || "").toLocaleLowerCase("tr-TR");
+  if (!n) return true;
+  if (n.includes("polisan")) return true;
+  if (/\bholding\b|\bbank\b|\bbankası\b|\bbankasi\b|\byatırım\b|\bsigorta\b|\benerji\b/.test(n)) {
+    return true;
+  }
+  return false;
+}
+
+function isLpgOnlyBrand(name) {
+  const n = String(name || "").toLocaleLowerCase("tr-TR");
+  return LPG_ONLY_BRANDS.some(b => n.includes(b.toLocaleLowerCase("tr-TR")));
+}
+
 function updateBrandOptions(category, dynamicItems = []) {
   if (!brandSelect) return;
 
   const currentVal = brandSelect.value;
-  const baseList = category === "elektrik" ? CHARGING_BRANDS : FUEL_BRANDS;
+  let baseList = LIQUID_FUEL_BRANDS;
+
+  if (category === "lpg") {
+    baseList = [...LIQUID_FUEL_BRANDS, ...LPG_ONLY_BRANDS];
+  } else if (category === "elektrik") {
+    baseList = CHARGING_BRANDS;
+  }
 
   const merged = new Set(baseList);
+
   for (const item of dynamicItems) {
-    if (item && item.brand && String(item.brand).trim()) {
-      merged.add(String(item.brand).trim());
+    const rawBrand = item && item.brand ? String(item.brand).trim() : "";
+    if (!rawBrand || isBlockedBrand(rawBrand)) continue;
+    if ((category === "benzin" || category === "motorin") && isLpgOnlyBrand(rawBrand)) {
+      continue;
     }
+    merged.add(rawBrand);
   }
 
   brandSelect.innerHTML = `<option value="">Tüm Markalar</option>`;
@@ -50,6 +78,8 @@ function updateBrandOptions(category, dynamicItems = []) {
 
   if ([...merged].includes(currentVal)) {
     brandSelect.value = currentVal;
+  } else {
+    brandSelect.value = "";
   }
 }
 
@@ -200,7 +230,9 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       throw new Error(data.error || "Fiyatlar alınamadı.");
     }
 
-    if (!data.prices || data.prices.length === 0) {
+    const cleanPrices = (data.prices || []).filter(item => !isBlockedBrand(item.brand));
+
+    if (cleanPrices.length === 0) {
       updateBrandOptions(selectedCategory);
       results.innerHTML = `
         <div class="empty-state">
@@ -212,9 +244,9 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       return;
     }
 
-    updateBrandOptions(selectedCategory, data.prices);
+    updateBrandOptions(selectedCategory, cleanPrices);
 
-    const prices = [...data.prices].sort((a, b) =>
+    const prices = [...cleanPrices].sort((a, b) =>
       sortSelect.value === "desc" ? Number(b.price) - Number(a.price) : Number(a.price) - Number(b.price)
     );
 
@@ -267,7 +299,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         throw new Error("Şarj istasyonları alınamadı.");
       }
 
-      updateBrandOptions(selectedCategory, [...data.prices, ...(stationData.stations || [])]);
+      updateBrandOptions(selectedCategory, [...cleanPrices, ...(stationData.stations || [])]);
 
       const stationHtml = stationData.stations.map(station => `
         <div class="price-card">
