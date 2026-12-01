@@ -53,7 +53,6 @@ function updateBrandOptions(category, dynamicItems = []) {
   }
 }
 
-// 81 ili API'den otomatik yükle
 async function loadCities() {
   citySelect.disabled = true;
   citySelect.innerHTML = '<option value="">Şehirler yükleniyor...</option>';
@@ -76,8 +75,6 @@ async function loadCities() {
       option.textContent = city.name;
       citySelect.appendChild(option);
     });
-
-    console.log("Yüklenen şehir sayısı:", data.count);
   } catch (error) {
     citySelect.innerHTML = '<option value="">Şehirler yüklenemedi</option>';
     console.error(error);
@@ -218,7 +215,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
     updateBrandOptions(selectedCategory, data.prices);
 
     const prices = [...data.prices].sort((a, b) =>
-      sortSelect.value === "desc" ? b.price - a.price : a.price - b.price
+      sortSelect.value === "desc" ? Number(b.price) - Number(a.price) : Number(a.price) - Number(b.price)
     );
 
     results.innerHTML = `
@@ -235,7 +232,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
               })}
-              <small>₺ / ${item.unit.replace("TL/", "")}</small>
+              <small>₺ / ${(item.unit || "TL/LT").replace("TL/", "")}</small>
             </div>
             <p>${item.city} · KDV dahil</p>
             ${item.tariff_date ? `<small>Tarife tarihi: ${item.tariff_date}</small>` : ""}
@@ -389,5 +386,3 @@ sortSelect.addEventListener("change", () => {
 
 updateBrandOptions(selectedCategory);
 loadCities();
-console.log("Yakıt Radarı hazır.");
-console.log("Seçili kategori:", selectedCategory);
