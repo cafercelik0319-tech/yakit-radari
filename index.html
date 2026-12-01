@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -7,7 +8,10 @@
   <meta name="theme-color" content="#138A52">
   <title>Yakıt Radarı | En Uygun Fiyatı Bul</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
 </head>
 <body>
 
@@ -37,14 +41,14 @@
         <label for="citySelect">Şehir seç</label>
         <select id="citySelect">
           <option value="">Şehir seçiniz</option>
-          <option value="İstanbul">İstanbul</option>
-          <option value="Ankara">Ankara</option>
-          <option value="İzmir">İzmir</option>
-          <option value="Bursa">Bursa</option>
-          <option value="Antalya">Antalya</option>
-          <option value="Muğla">Muğla</option>
+          <option>İstanbul</option>
+          <option>Ankara</option>
+          <option>İzmir</option>
+          <option>Bursa</option>
+          <option>Antalya</option>
+          <option>Muğla</option>
         </select>
-        <button id="searchButton" type="button">Fiyatları Göster →</button>
+        <button id="searchButton">Fiyatları Göster →</button>
       </div>
 
       <div class="hero-note">✓ Şehir bazında karşılaştırma · ✓ Güncel veri odaklı</div>
@@ -58,26 +62,26 @@
     </div>
 
     <div class="category-grid">
-      <button class="category-card active" type="button" data-category="benzin">
+      <button class="category-card active" data-category="benzin">
         <span class="category-icon">⛽</span>
         <strong>Benzin</strong>
         <small>Benzin fiyatları</small>
       </button>
-      <button class="category-card" type="button" data-category="motorin">
+      <button class="category-card" data-category="motorin">
         <span class="category-icon">🚛</span>
         <strong>Motorin</strong>
         <small>Dizel fiyatları</small>
       </button>
-      <button class="category-card" type="button" data-category="lpg">
+      <button class="category-card" data-category="lpg">
         <span class="category-icon">🔥</span>
         <strong>LPG</strong>
         <small>Otogaz fiyatları</small>
       </button>
-      <button class="category-card" type="button" data-category="elektrik">
-        <span class="category-icon">⚡</span>
-        <strong>Hızlı Şarj</strong>
-        <small>DC şarj istasyonu fiyatları</small>
-      </button>
+       <button class="category-card" data-category="elektrik">
+          <span class="category-icon">⚡</span>
+          <strong>Hızlı Şarj</strong>
+          <small>DC şarj istasyonu fiyatları</small>
+        </button>
     </div>
   </section>
 
@@ -95,10 +99,10 @@
         </select>
         <select id="brandSelect">
           <option value="">Tüm markalar</option>
-          <option value="Shell">Shell</option>
-          <option value="Opet">Opet</option>
-          <option value="Petrol Ofisi">Petrol Ofisi</option>
-          <option value="TotalEnergies">TotalEnergies</option>
+          <option>Shell</option>
+          <option>Opet</option>
+          <option>Petrol Ofisi</option>
+          <option>TotalEnergies</option>
         </select>
         <select id="sortSelect">
           <option value="asc">En düşük fiyat</option>
@@ -106,16 +110,14 @@
         </select>
       </div>
 
-      <div id="priceResults" class="price-results">
-        <div class="empty-state">
-          <span>📡</span>
-          <h3>Fiyatları görmek için şehir seçiniz</h3>
-          <p>Şehir seçip Fiyatları Göster → butonuna basınız.</p>
-          <small>Fiyatlar doğrulanmış kaynaklardan alınacaktır.</small>
-        </div>
-      </div>
-
-      <div id="stationMap" style="height: 360px; margin-top: 20px; border-radius: 12px; display: none;"></div>
+    <div id="priceResults" class="price-results">
+  <div class="empty-state">
+    <span>📡</span>
+    <h3>Fiyatları görmek için şehir seçiniz</h3>
+    <p>Şehir seçip fiyatları karşılaştır butonuna basınız.</p>
+    <small>Fiyatlar doğrulanmış kaynaklardan alınacaktır.</small>
+  </div>
+</div>
     </div>
   </section>
 
@@ -142,208 +144,7 @@
   </div>
 </footer>
 
+<script src="script.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-  const STATION_DATA = {
-    "İstanbul": {
-      center: [41.0082, 28.9784],
-      districts: ["Kadıköy", "Beşiktaş", "Ümraniye", "Bakırköy", "Pendik"],
-      stations: [
-        { brand: "Petrol Ofisi", district: "Kadıköy", name: "Kozyatağı İstasyonu", coords: [40.9685, 29.0975], prices: { benzin: 43.55, motorin: 44.22, lpg: 25.09, elektrik: 7.99 } },
-        { brand: "Opet", district: "Beşiktaş", name: "Barbaros Bulvarı", coords: [41.0502, 29.0124], prices: { benzin: 43.62, motorin: 44.28, lpg: 25.18, elektrik: 8.29 } },
-        { brand: "TotalEnergies", district: "Bakırköy", name: "Sahil Yolu İstasyonu", coords: [40.9769, 28.8772], prices: { benzin: 43.69, motorin: 44.34, lpg: 25.24, elektrik: 8.39 } },
-        { brand: "Shell", district: "Ümraniye", name: "Alemdağ Caddesi", coords: [41.0234, 29.1156], prices: { benzin: 43.78, motorin: 44.45, lpg: 25.35, elektrik: 8.49 } }
-      ]
-    },
-    "Ankara": {
-      center: [39.9334, 32.8597],
-      districts: ["Gölbaşı", "Çankaya", "Yenimahalle", "Etimesgut", "Keçiören"],
-      stations: [
-        { brand: "Petrol Ofisi", district: "Gölbaşı", name: "Konya Yolu Girişi", coords: [39.7915, 32.8058], prices: { benzin: 44.30, motorin: 45.07, lpg: 25.49, elektrik: 7.99 } },
-        { brand: "Opet", district: "Çankaya", name: "Eskişehir Yolu İstasyonu", coords: [39.9102, 32.8065], prices: { benzin: 44.38, motorin: 45.01, lpg: 25.68, elektrik: 8.29 } },
-        { brand: "TotalEnergies", district: "Yenimahalle", name: "İstanbul Yolu İstasyonu", coords: [39.9682, 32.7821], prices: { benzin: 44.44, motorin: 45.12, lpg: 25.72, elektrik: 8.39 } },
-        { brand: "Shell", district: "Etimesgut", name: "Ahi Mesut Bulvarı", coords: [39.9465, 32.6684], prices: { benzin: 44.54, motorin: 45.22, lpg: 25.88, elektrik: 8.49 } }
-      ]
-    },
-    "İzmir": {
-      center: [38.4237, 27.1428],
-      districts: ["Konak", "Karşıyaka", "Bornova", "Gaziemir"],
-      stations: [
-        { brand: "Petrol Ofisi", district: "Gaziemir", name: "Akçay Caddesi", coords: [38.3182, 27.1419], prices: { benzin: 44.47, motorin: 45.23, lpg: 25.38, elektrik: 7.99 } },
-        { brand: "Opet", district: "Karşıyaka", name: "Girne Bulvarı", coords: [38.4628, 27.1145], prices: { benzin: 44.53, motorin: 45.18, lpg: 25.56, elektrik: 8.29 } },
-        { brand: "TotalEnergies", district: "Bornova", name: "Ankara Caddesi", coords: [38.4691, 27.2165], prices: { benzin: 44.59, motorin: 45.30, lpg: 25.62, elektrik: 8.39 } },
-        { brand: "Shell", district: "Konak", name: "Mithatpaşa Caddesi", coords: [38.4041, 27.1128], prices: { benzin: 44.70, motorin: 45.40, lpg: 25.78, elektrik: 8.49 } }
-      ]
-    },
-    "Bursa": {
-      center: [40.1885, 29.0610],
-      districts: ["Nilüfer", "Osmangazi", "Yıldırım", "İnegöl"],
-      stations: [
-        { brand: "Petrol Ofisi", district: "Nilüfer", name: "İzmir Yolu İstasyonu", coords: [40.2215, 28.9421], prices: { benzin: 44.25, motorin: 44.95, lpg: 25.28, elektrik: 7.99 } },
-        { brand: "Opet", district: "Osmangazi", name: "İstanbul Caddesi", coords: [40.2152, 29.0548], prices: { benzin: 44.30, motorin: 45.02, lpg: 25.40, elektrik: 8.29 } },
-        { brand: "TotalEnergies", district: "Yıldırım", name: "Ankara Yolu İstasyonu", coords: [40.1978, 29.0942], prices: { benzin: 44.37, motorin: 45.09, lpg: 25.47, elektrik: 8.39 } },
-        { brand: "Shell", district: "İnegöl", name: "Bursa-Ankara Yolu", coords: [40.0782, 29.5134], prices: { benzin: 44.48, motorin: 45.20, lpg: 25.62, elektrik: 8.49 } }
-      ]
-    },
-    "Antalya": {
-      center: [36.8969, 30.7133],
-      districts: ["Muratpaşa", "Kepez", "Konyaaltı", "Alanya"],
-      stations: [
-        { brand: "Petrol Ofisi", district: "Kepez", name: "Gazi Bulvarı İstasyonu", coords: [36.9245, 30.6782], prices: { benzin: 44.91, motorin: 45.68, lpg: 25.68, elektrik: 7.99 } },
-        { brand: "Opet", district: "Muratpaşa", name: "Aspendos Bulvarı", coords: [36.8924, 30.7318], prices: { benzin: 44.97, motorin: 45.61, lpg: 25.86, elektrik: 8.29 } },
-        { brand: "TotalEnergies", district: "Konyaaltı", name: "Atatürk Bulvarı", coords: [36.8721, 30.6485], prices: { benzin: 45.04, motorin: 45.74, lpg: 25.92, elektrik: 8.39 } },
-        { brand: "Shell", district: "Alanya", name: "D-400 Çevre Yolu", coords: [36.5542, 31.9985], prices: { benzin: 45.15, motorin: 45.86, lpg: 26.08, elektrik: 8.49 } }
-      ]
-    },
-    "Muğla": {
-      center: [37.2153, 28.3636],
-      districts: ["Menteşe", "Bodrum", "Fethiye", "Marmaris"],
-      stations: [
-        { brand: "Petrol Ofisi", district: "Menteşe", name: "Aydın Yolu İstasyonu", coords: [37.2218, 28.3521], prices: { benzin: 44.98, motorin: 45.75, lpg: 25.82, elektrik: 7.99 } },
-        { brand: "Opet", district: "Bodrum", name: "Torba Kavşağı", coords: [37.0785, 27.4621], prices: { benzin: 45.05, motorin: 45.68, lpg: 25.94, elektrik: 8.29 } },
-        { brand: "TotalEnergies", district: "Fethiye", name: "Çevre Yolu İstasyonu", coords: [36.6345, 29.1328], prices: { benzin: 45.10, motorin: 45.80, lpg: 26.00, elektrik: 8.39 } },
-        { brand: "Shell", district: "Marmaris", name: "Muğla Yolu Girişi", coords: [36.8742, 28.2685], prices: { benzin: 45.22, motorin: 45.92, lpg: 26.15, elektrik: 8.49 } }
-      ]
-    }
-  };
-
-  const citySelect = document.getElementById("citySelect");
-  const searchButton = document.getElementById("searchButton");
-  const districtSelect = document.getElementById("districtSelect");
-  const brandSelect = document.getElementById("brandSelect");
-  const sortSelect = document.getElementById("sortSelect");
-  const priceResults = document.getElementById("priceResults");
-  const categoryCards = document.querySelectorAll(".category-card");
-  const mapContainer = document.getElementById("stationMap");
-
-  let activeCategory = "benzin";
-  let map = null;
-  let markersLayer = null;
-
-  function getUnit() {
-    return activeCategory === "elektrik" ? "₺/kWh" : "₺/L";
-  }
-
-  function populateDistricts(city) {
-    districtSelect.innerHTML = "";
-    if (!city || !STATION_DATA[city]) {
-      districtSelect.innerHTML = '<option value="">Önce şehir seçiniz</option>';
-      return;
-    }
-    districtSelect.innerHTML = '<option value="">Tüm ilçeler</option>' +
-      STATION_DATA[city].districts.map(d => `<option value="${d}">${d}</option>`).join("");
-  }
-
-  function renderMap(city, items) {
-    if (!window.L || !city || !STATION_DATA[city]) return;
-    mapContainer.style.display = "block";
-
-    if (!map) {
-      map = L.map("stationMap").setView(STATION_DATA[city].center, 11);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap"
-      }).addTo(map);
-      markersLayer = L.layerGroup().addTo(map);
-    } else {
-      map.setView(STATION_DATA[city].center, 11);
-      markersLayer.clearLayers();
-    }
-
-    const unit = getUnit();
-    items.forEach(st => {
-      if (!st.coords) return;
-      const val = st.prices[activeCategory];
-      L.marker(st.coords)
-        .bindPopup(`<strong>${st.brand}</strong><br>${st.name} (${st.district})<br><b>${val.toFixed(2)} ${unit}</b>`)
-        .addTo(markersLayer);
-    });
-
-    setTimeout(() => map.invalidateSize(), 100);
-  }
-
-  function renderResults() {
-    const city = citySelect.value;
-    if (!city || !STATION_DATA[city]) {
-      mapContainer.style.display = "none";
-      priceResults.innerHTML = `
-        <div class="empty-state">
-          <span>📡</span>
-          <h3>Fiyatları görmek için şehir seçiniz</h3>
-          <p>Şehir seçip Fiyatları Göster → butonuna basınız.</p>
-          <small>Fiyatlar doğrulanmış kaynaklardan alınacaktır.</small>
-        </div>
-      `;
-      return;
-    }
-
-    const district = districtSelect.value;
-    const brand = brandSelect.value;
-    const sort = sortSelect.value;
-    const unit = getUnit();
-
-    let list = STATION_DATA[city].stations.map(st => ({
-      ...st,
-      currentPrice: st.prices[activeCategory]
-    }));
-
-    const minPrice = Math.min(...list.map(i => i.currentPrice));
-
-    if (district) list = list.filter(i => i.district === district);
-    if (brand) list = list.filter(i => i.brand === brand);
-
-    list.sort((a, b) => sort === "asc" ? a.currentPrice - b.currentPrice : b.currentPrice - a.currentPrice);
-
-    if (list.length === 0) {
-      priceResults.innerHTML = `
-        <div class="empty-state">
-          <span>🔍</span>
-          <h3>Seçilen filtreye uygun istasyon bulunamadı</h3>
-          <p>İlçe veya marka filtresini değiştirip tekrar deneyin.</p>
-        </div>
-      `;
-      renderMap(city, []);
-      return;
-    }
-
-    priceResults.innerHTML = list.map(st => {
-      const isBest = st.currentPrice === minPrice;
-      return `
-        <div class="station-card ${isBest ? "best-price" : ""}">
-          <div>
-            <strong>${st.brand}</strong>
-            <span>${st.name} · ${st.district}, ${city}</span>
-          </div>
-          <div class="price-tag">${st.currentPrice.toFixed(2)} ${unit}</div>
-        </div>
-      `;
-    }).join("");
-
-    renderMap(city, list);
-  }
-
-  citySelect.addEventListener("change", () => {
-    populateDistricts(citySelect.value);
-    if (citySelect.value) renderResults();
-  });
-
-  searchButton.addEventListener("click", () => {
-    populateDistricts(citySelect.value);
-    renderResults();
-    document.getElementById("karsilastir").scrollIntoView({ behavior: "smooth" });
-  });
-
-  districtSelect.addEventListener("change", renderResults);
-  brandSelect.addEventListener("change", renderResults);
-  sortSelect.addEventListener("change", renderResults);
-
-  categoryCards.forEach(card => {
-    card.addEventListener("click", () => {
-      categoryCards.forEach(c => c.classList.remove("active"));
-      card.classList.add("active");
-      activeCategory = card.dataset.category;
-      renderResults();
-    });
-  });
-</script>
 </body>
 </html>
