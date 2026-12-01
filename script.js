@@ -11,6 +11,48 @@ const cityIds = {};
 
 const API_BASE = "https://yakit-radari-api.cafercelik0319.workers.dev";
 
+const FUEL_BRANDS = [
+  "Petrol Ofisi", "Opet", "Shell", "TotalEnergies", "Aytemiz", "Sunpet",
+  "M Oil", "Lukoil", "Kadoil", "Alpet", "GO", "Bpet", "Soil", "Parkoil",
+  "Türkiye Petrolleri", "Hypco", "Qplus", "Class Oil",
+  "Aygaz", "Milangaz", "İpragaz", "Mogaz", "Likitgaz", "Bütangaz"
+];
+
+const CHARGING_BRANDS = [
+  "ZES", "Eşarj", "Trugo", "Voltrun", "Sharz.net", "Beefull",
+  "Shell Recharge", "Otopriz", "Ovolt", "EN YAKIT", "Astor Şarj",
+  "Aksa Şarj", "Powersarj", "GIOEV", "Oncharge", "Wat Mobilite",
+  "RHG Enertürk", "AOSTECHNOLOGY"
+];
+
+function updateBrandOptions(category, dynamicItems = []) {
+  if (!brandSelect) return;
+
+  const currentVal = brandSelect.value;
+  const baseList = category === "elektrik" ? CHARGING_BRANDS : FUEL_BRANDS;
+
+  const merged = new Set(baseList);
+  for (const item of dynamicItems) {
+    if (item && item.brand && String(item.brand).trim()) {
+      merged.add(String(item.brand).trim());
+    }
+  }
+
+  brandSelect.innerHTML = `<option value="">Tüm Markalar</option>`;
+  [...merged]
+    .sort((a, b) => a.localeCompare(b, "tr-TR"))
+    .forEach(brandName => {
+      const opt = document.createElement("option");
+      opt.value = brandName;
+      opt.textContent = brandName;
+      brandSelect.appendChild(opt);
+    });
+
+  if ([...merged].includes(currentVal)) {
+    brandSelect.value = currentVal;
+  }
+}
+
 // 81 ili API'den otomatik yükle
 async function loadCities() {
   citySelect.disabled = true;
@@ -162,6 +204,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
     }
 
     if (!data.prices || data.prices.length === 0) {
+      updateBrandOptions(selectedCategory);
       results.innerHTML = `
         <div class="empty-state">
           <span>📡</span>
@@ -171,6 +214,8 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       `;
       return;
     }
+
+    updateBrandOptions(selectedCategory, data.prices);
 
     const prices = [...data.prices].sort((a, b) =>
       sortSelect.value === "desc" ? b.price - a.price : a.price - b.price
@@ -224,6 +269,8 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       if (!stationResponse.ok || !stationData.success) {
         throw new Error("Şarj istasyonları alınamadı.");
       }
+
+      updateBrandOptions(selectedCategory, [...data.prices, ...(stationData.stations || [])]);
 
       const stationHtml = stationData.stations.map(station => `
         <div class="price-card">
@@ -301,6 +348,7 @@ categoryCards.forEach(card => {
     categoryCards.forEach(item => item.classList.remove("active"));
     this.classList.add("active");
     selectedCategory = this.dataset.category;
+    updateBrandOptions(selectedCategory);
 
     const names = {
       benzin: "Benzin",
@@ -339,6 +387,7 @@ sortSelect.addEventListener("change", () => {
   if (citySelect.value) fetchAndRenderPrices(false);
 });
 
+updateBrandOptions(selectedCategory);
 loadCities();
 console.log("Yakıt Radarı hazır.");
 console.log("Seçili kategori:", selectedCategory);
