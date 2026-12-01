@@ -14,11 +14,13 @@ const API_BASE = "https://yakit-radari-api.cafercelik0319.workers.dev";
 const LIQUID_FUEL_BRANDS = [
   "Petrol Ofisi", "Opet", "Shell", "TotalEnergies", "Aytemiz", "Sunpet",
   "M Oil", "Lukoil", "Kadoil", "Alpet", "GO", "Bpet", "Soil", "Parkoil",
-  "Türkiye Petrolleri", "Hypco", "Qplus", "Class Oil"
+  "Türkiye Petrolleri", "Hypco", "Qplus", "Class Oil", "Starpet", "Termopet",
+  "Best Oil", "Ecojet", "Erpet", "Memoil", "Euroil", "Petline"
 ];
 
 const LPG_ONLY_BRANDS = [
-  "Aygaz", "Milangaz", "İpragaz", "Mogaz", "Likitgaz", "Bütangaz"
+  "Aygaz", "Milangaz", "İpragaz", "Mogaz", "Likitgaz", "Bütangaz",
+  "Ergaz", "Bizimgaz", "Habaş"
 ];
 
 const CHARGING_BRANDS = [
@@ -28,43 +30,35 @@ const CHARGING_BRANDS = [
   "RHG Enertürk", "AOSTECHNOLOGY"
 ];
 
-function isBlockedBrand(name) {
-  const n = String(name || "").toLocaleLowerCase("tr-TR");
-  if (!n) return true;
+function isRealFuelBrand(name) {
+  const n = String(name || "")
+    .toLocaleLowerCase("tr-TR")
+    .replace(/ı/g, "i")
+    .replace(/ş/g, "s")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .trim();
 
-  const blockedKeywords = [
-    "polisan",
-    "bitcoin",
-    "btc",
-    "ethereum",
-    "eth",
-    "solana",
-    "xrp",
-    "kripto",
-    "dolar",
-    "euro",
-    "sterlin",
-    "altin",
-    "altın",
-    "gumus",
-    "gümüş",
-    "brent",
-    "bist",
-    "endeks",
-    "holding",
-    "bank",
-    "bankası",
-    "bankasi",
-    "yatırım",
-    "yatirim",
-    "sigorta",
-    "enerji"
-  ];
+  if (!n || n.length > 30) return false;
+  if (/\b(turizm|faktoring|finans|holding|bank|yatirim|sigorta|insaat|gida|tekstil|enerji|menkul)\b/.test(n)) {
+    return false;
+  }
 
-  if (blockedKeywords.some(k => n.includes(k))) return true;
-  if (/^(usd|eur|gbp|chf|cad|jpy|aud|try|tl)$/i.test(n.trim())) return true;
+  const allAllowed = [...LIQUID_FUEL_BRANDS, ...LPG_ONLY_BRANDS, "Total", "TP", "Moil"].map(b =>
+    b.toLocaleLowerCase("tr-TR")
+      .replace(/ı/g, "i")
+      .replace(/ş/g, "s")
+      .replace(/ğ/g, "g")
+      .replace(/ü/g, "u")
+      .replace(/ö/g, "o")
+      .replace(/ç/g, "c")
+  );
 
-  return false;
+  return allAllowed.some(allowed =>
+    n === allowed || n.startsWith(allowed + " ") || n.endsWith(" " + allowed)
+  );
 }
 
 function isLpgOnlyBrand(name) {
@@ -88,9 +82,13 @@ function updateBrandOptions(category, dynamicItems = []) {
 
   for (const item of dynamicItems) {
     const rawBrand = item && item.brand ? String(item.brand).trim() : "";
-    if (!rawBrand || isBlockedBrand(rawBrand)) continue;
-    if ((category === "benzin" || category === "motorin") && isLpgOnlyBrand(rawBrand)) {
-      continue;
+    if (!rawBrand) continue;
+
+    if (category !== "elektrik") {
+      if (!isRealFuelBrand(rawBrand)) continue;
+      if ((category === "benzin" || category === "motorin") && isLpgOnlyBrand(rawBrand)) {
+        continue;
+      }
     }
     merged.add(rawBrand);
   }
@@ -259,9 +257,12 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       throw new Error(data.error || "Fiyatlar alınamadı.");
     }
 
-    const cleanPrices = (data.prices || []).filter(
-      item => !isBlockedBrand(item.brand) && Number.isFinite(Number(item.price)) && Number(item.price) > 0
-    );
+    const cleanPrices = (data.prices || []).filter(item => {
+      const p = Number(item.price);
+      if (!Number.isFinite(p) || p < 18) return false;
+      if (selectedCategory !== "elektrik" && !isRealFuelBrand(item.brand)) return false;
+      return true;
+    });
 
     if (cleanPrices.length === 0) {
       updateBrandOptions(selectedCategory);
