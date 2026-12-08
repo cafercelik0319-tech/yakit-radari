@@ -186,16 +186,15 @@ function focusStationOnMap(stationKey) {
   const entry = stationMarkersById.get(String(stationKey));
   if (!entry || !chargingMap) return;
 
-  const mapEl = document.getElementById("chargingMap");
-  if (mapEl) {
-    mapEl.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
+  document.querySelectorAll("#stationCardsGrid .price-card").forEach(card => {
+    const isSelected = card.getAttribute("data-station-key") === String(stationKey);
+    card.style.borderColor = isSelected ? "#0f766e" : "#e5e7eb";
+    card.style.boxShadow = isSelected ? "0 0 0 2px rgba(15, 118, 110, 0.25)" : "none";
+  });
 
-  setTimeout(() => {
-    chargingMap.invalidateSize();
-    chargingMap.flyTo([entry.lat, entry.lng], 15, { duration: 0.7 });
-    entry.marker.openPopup();
-  }, 180);
+  chargingMap.invalidateSize();
+  chargingMap.flyTo([entry.lat, entry.lng], 15, { duration: 0.65 });
+  entry.marker.openPopup();
 }
 
 function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
@@ -211,7 +210,7 @@ function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
     if (!container) return;
     const wrapper = document.createElement("div");
     wrapper.className = "station-results";
-    wrapper.innerHTML = `<div id="chargingMap" style="width:100%;height:440px;border-radius:14px;margin:16px 0;"></div>`;
+    wrapper.innerHTML = `<div id="chargingMap" class="yr-map"></div>`;
     container.appendChild(wrapper);
     mapElement = document.getElementById("chargingMap");
   }
@@ -251,6 +250,9 @@ function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
 
       const marker = L.marker([lat, lng]).addTo(chargingMap);
       marker.bindPopup(popupBuilder(station, lat, lng));
+      marker.on("click", () => {
+        focusStationOnMap(key);
+      });
 
       stationMarkersById.set(key, { marker, lat, lng });
       bounds.push([lat, lng]);
@@ -337,15 +339,15 @@ async function fetchAndRenderPrices(shouldScroll = false) {
     );
 
     results.innerHTML = `
-      <div class="price-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+      <div class="yr-grid">
         ${prices.map(item => `
-          <div class="price-card">
-            <div class="price-card-top">
+          <div class="yr-card">
+            <div class="yr-card-top">
               <strong>${escapeHtml(item.brand)}</strong>
               <span>${escapeHtml(item.region)}</span>
             </div>
             <h3>${item.category === "elektrik" ? "HIZLI ŞARJ (DC)" : escapeHtml(item.category.toLocaleUpperCase("tr-TR"))}</h3>
-            <div class="price-value">
+            <div class="yr-price">
               ${item.display_price || Number(item.price).toLocaleString("tr-TR", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
@@ -400,15 +402,14 @@ async function fetchAndRenderPrices(shouldScroll = false) {
           : "";
 
         return `
-          <div class="price-card" data-station-key="${escapeHtml(key)}" style="cursor:pointer;">
-            <div class="price-card-top">
-              <strong class="station-focus-trigger" data-station-key="${escapeHtml(key)}" style="text-decoration:underline;cursor:pointer;">${escapeHtml(titleText)}</strong>
+          <div class="yr-card station-card" data-station-key="${escapeHtml(key)}">
+            <div class="yr-card-top">
+              <button type="button" class="station-focus-trigger" data-station-key="${escapeHtml(key)}">${escapeHtml(titleText)}</button>
               <span>${escapeHtml(areaLabel)}</span>
             </div>
             <h3>${escapeHtml(station.brand || station.operator)}</h3>
             <p>${escapeHtml(station.address || "Adres bilgisi bulunmuyor")}</p>
-            <p>DC soket sayısı: ${escapeHtml(station.dc_socket_count || 0)}</p>
-            <p>DC güç: ${escapeHtml(station.dc_power_summary || "Belirtilmemiş")}</p>
+            <p>DC soket sayısı: ${escapeHtml(station.dc_socket_count || 0)} · DC güç: ${escapeHtml(station.dc_power_summary || "Belirtilmemiş")}</p>
             ${gmapsUrl ? `<p><a href="${gmapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Haritada Yol Tarifi Al</a></p>` : ""}
           </div>
         `;
@@ -417,11 +418,8 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       results.insertAdjacentHTML("beforeend", `
         <div class="station-results">
           <h3>Şarj İstasyonları (${stationData.count}) — İstasyon adına tıklayarak haritada odakla</h3>
-          <div
-            id="chargingMap"
-            style="width:100%; height:440px; border-radius:14px; margin:16px 0;"
-          ></div>
-          <div id="stationCardsGrid" class="price-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+          <div id="chargingMap" class="yr-map"></div>
+          <div id="stationCardsGrid" class="yr-grid">
             ${stationHtml || "<p>Bu ilçede istasyon bulunamadı.</p>"}
           </div>
         </div>
@@ -443,11 +441,8 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       results.insertAdjacentHTML("beforeend", `
         <div class="station-results">
           <h3 id="fuelMapHeading">Akaryakıt İstasyonları yükleniyor...</h3>
-          <div
-            id="chargingMap"
-            style="width:100%; height:440px; border-radius:14px; margin:16px 0;"
-          ></div>
-          <div id="stationCardsGrid" class="price-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;"></div>
+          <div id="chargingMap" class="yr-map"></div>
+          <div id="stationCardsGrid" class="yr-grid"></div>
         </div>
       `);
 
@@ -487,9 +482,9 @@ async function fetchAndRenderPrices(shouldScroll = false) {
           const stationDistrict = districtText || station.district || city;
 
           return `
-            <div class="price-card" data-station-key="${escapeHtml(key)}" style="cursor:pointer;">
-              <div class="price-card-top">
-                <strong class="station-focus-trigger" data-station-key="${escapeHtml(key)}" style="text-decoration:underline;cursor:pointer;">${escapeHtml(station.station_name || station.brand)}</strong>
+            <div class="yr-card station-card" data-station-key="${escapeHtml(key)}">
+              <div class="yr-card-top">
+                <button type="button" class="station-focus-trigger" data-station-key="${escapeHtml(key)}">${escapeHtml(station.station_name || station.brand)}</button>
                 <span>${escapeHtml(stationDistrict)}</span>
               </div>
               <h3>${escapeHtml(station.brand)} · ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))}</h3>
@@ -533,7 +528,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
 }
 
 document.addEventListener("click", function (e) {
-  const trigger = e.target.closest(".station-focus-trigger, [data-station-key]");
+  const trigger = e.target.closest(".station-focus-trigger, .station-card");
   if (!trigger || e.target.closest("a")) return;
   const key = trigger.getAttribute("data-station-key");
   if (key) {
