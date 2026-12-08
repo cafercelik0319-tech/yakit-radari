@@ -216,11 +216,16 @@ function focusStationOnMap(stationKey) {
 
 function buildStationChipsHtml(stations, fallbackBrandKey = "brand") {
   if (!stations || stations.length === 0) return "";
+  const visibleChips = stations.slice(0, 24);
   return `
     <div class="station-chips-bar" id="stationChipsBar">
-      ${stations.map((station, idx) => {
+      ${visibleChips.map((station, idx) => {
         const key = String(station.id ?? idx);
-        const label = station.station_name || station[fallbackBrandKey] || station.operator || "İstasyon";
+        const baseName = station.station_name || station[fallbackBrandKey] || station.operator || "İstasyon";
+        const streetHint = station.address ? station.address.split(",")[0].trim() : "";
+        const label = streetHint && !normKey(baseName).includes(normKey(streetHint)) && streetHint.length <= 24
+          ? `${baseName} (${streetHint})`
+          : baseName;
         return `<button type="button" class="station-chip" data-station-key="${escapeHtml(key)}">${escapeHtml(label)}</button>`;
       }).join("")}
     </div>
