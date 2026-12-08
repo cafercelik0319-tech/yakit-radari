@@ -6,6 +6,7 @@ const brandSelect = document.getElementById("brandSelect");
 const sortSelect = document.getElementById("sortSelect");
 
 let selectedCategory = "benzin";
+let renderRequestId = 0;
 let chargingMap = null;
 const stationMarkersById = new Map();
 const cityIds = {};
@@ -302,6 +303,7 @@ function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
 }
 
 async function fetchAndRenderPrices(shouldScroll = false) {
+    const currentRequestId = ++renderRequestId;
   const city = citySelect.value;
   const district = districtSelect.value;
   const brand = brandSelect.value;
@@ -338,6 +340,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
 
     const response = await fetch(`${API_BASE}/api/prices?${params.toString()}`);
     const data = await response.json();
+        if (currentRequestId !== renderRequestId) return;
 
     if (!response.ok || !data.success) {
       throw new Error(data.error || "Fiyatlar alınamadı.");
@@ -418,6 +421,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         `${API_BASE}/api/charging-stations?${stationParams.toString()}`
       );
       const stationData = await stationResponse.json();
+            if (currentRequestId !== renderRequestId) return;
 
       if (!stationResponse.ok || !stationData.success) {
         throw new Error("Şarj istasyonları alınamadı.");
@@ -498,6 +502,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       try {
         const fRes = await fetch(`${API_BASE}/api/fuel-stations?${fuelParams.toString()}`);
         const fData = await fRes.json();
+                if (currentRequestId !== renderRequestId) return;
         if (fRes.ok && fData.success) fuelStations = fData.stations || [];
       } catch {}
 
