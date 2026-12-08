@@ -546,7 +546,9 @@ async function fetchAndRenderPrices(shouldScroll = false) {
                 <h3>${escapeHtml(station.brand)} · ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))}</h3>
                 ${matchedPrice ? `<p><strong>Güncel Fiyat:</strong> ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT</p>` : ""}
                 <p>${escapeHtml(station.address || `${areaLabel}`)}</p>
-                <p class="station-status-note">⚠️ Varlığından emin olunamayan, daha önce açılmış ancak şu an aktif olup olmadığı bilinmeyen istasyon.</p>
+                ${(!station.station_name || ["Akaryakıt İstasyonu", "Fuel Station"].includes(station.station_name)) && !station.brand ? `
+  <p class="station-status-note">⚠️ Varlığından emin olunamayan, daha önce açılmış ancak şu an aktif olup olmadığı bilinmeyen istasyon.</p>
+` : ""}
                 <p><a href="${gmapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Haritada Yol Tarifi Al</a></p>
               </div>
             `;
