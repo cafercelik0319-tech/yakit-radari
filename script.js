@@ -176,7 +176,7 @@ async function resolveAreaCenter(city, districtText) {
     const query = [districtText ? `${districtText} merkez` : "", city, "Türkiye"].filter(Boolean).join(" ");
     const params = new URLSearchParams({ q: query, limit: "3", lang: "default" });
     const res = await fetch("https://photon.komoot.io/api/?" + params.toString());
-    if (!res.ok) return [39.9334, 32.8597];
+    if (!res.ok) return [39, 35];
     const data = await res.json();
     for (const feat of (data.features || [])) {
       const coords = feat.geometry?.coordinates;
@@ -191,7 +191,7 @@ async function resolveAreaCenter(city, districtText) {
       }
     }
   } catch {}
-  return [39.9334, 32.8597];
+  return [39, 35];
 }
 
 function focusStationOnMap(stationKey) {
@@ -270,8 +270,8 @@ function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
       station.longitude !== "" &&
       Number.isFinite(lat) &&
       Number.isFinite(lng) &&
-      lat >= -90 && lat <= 90 &&
-      lng >= -180 && lng <= 180
+      lat >= 35.5 && lat <= 42.5 &&
+      lng >= 25.5 && lng <= 45
     );
   });
 
@@ -409,6 +409,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
     if (selectedCategory === "elektrik") {
       const stationParams = new URLSearchParams();
       stationParams.set("city", String(cityCode));
+      if (brand) stationParams.set("brand", brand);
       if (districtId) {
         stationParams.set("district", String(districtId));
       }
@@ -428,9 +429,8 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       const stationHtml = stations.map((station, idx) => {
         const key = String(station.id ?? idx);
         const titleText = station.station_name || station.operator || "Şarj istasyonu";
-        const gmapsUrl = (Number.isFinite(Number(station.latitude)) && Number.isFinite(Number(station.longitude)))
-          ? `https://www.google.com/maps/search/?api=1&query=${Number(station.latitude)},${Number(station.longitude)}`
-          : "";
+        const hasCoords = station.latitude !== null && station.latitude !== undefined && station.longitude !== null && station.longitude !== undefined && station.latitude !== "" && station.longitude !== "" && Number.isFinite(Number(station.latitude)) && Number.isFinite(Number(station.longitude)) && Number(station.latitude) >= 35.5 && Number(station.latitude) <= 42.5 && Number(station.longitude) >= 25.5 && Number(station.longitude) <= 45;
+        const gmapsUrl = hasCoords ? `https://www.google.com/maps/search/?api=1&query=${Number(station.latitude)},${Number(station.longitude)}` : "";
 
         return `
           <div class="yr-card station-card" data-station-key="${escapeHtml(key)}">
@@ -602,8 +602,6 @@ citySelect.addEventListener("change", async function () {
     return;
   }
 
-  fetchAndRenderPrices(false);
-
   try {
     const districts = await getChargingDistricts(cityCode);
 
@@ -620,6 +618,7 @@ citySelect.addEventListener("change", async function () {
     console.error("İlçe yükleme hatası:", error);
   } finally {
     districtSelect.disabled = false;
+    if (citySelect.value) fetchAndRenderPrices(false);
   }
 });
 
