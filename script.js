@@ -186,7 +186,7 @@ function focusStationOnMap(stationKey) {
   const entry = stationMarkersById.get(String(stationKey));
   if (!entry || !chargingMap) return;
 
-  document.querySelectorAll("#stationCardsGrid .price-card").forEach(card => {
+  document.querySelectorAll("#stationCardsGrid .station-card").forEach(card => {
     const isSelected = card.getAttribute("data-station-key") === String(stationKey);
     card.style.borderColor = isSelected ? "#0f766e" : "#e5e7eb";
     card.style.boxShadow = isSelected ? "0 0 0 2px rgba(15, 118, 110, 0.25)" : "none";
@@ -373,6 +373,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
     const districtText = districtId
       ? (districtSelect.options[districtSelect.selectedIndex]?.textContent || "").trim()
       : "";
+    const areaLabel = districtText ? `${city} / ${districtText}` : city;
 
     if (selectedCategory === "elektrik") {
       const stationParams = new URLSearchParams();
@@ -396,7 +397,6 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       const stationHtml = stations.map((station, idx) => {
         const key = String(station.id ?? idx);
         const titleText = station.station_name || station.operator || "Şarj istasyonu";
-        const areaLabel = districtText ? `${districtText} / ${city}` : (station.district || city);
         const gmapsUrl = (Number.isFinite(Number(station.latitude)) && Number.isFinite(Number(station.longitude)))
           ? `https://www.google.com/maps/search/?api=1&query=${Number(station.latitude)},${Number(station.longitude)}`
           : "";
@@ -417,7 +417,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
 
       results.insertAdjacentHTML("beforeend", `
         <div class="station-results">
-          <h3>Şarj İstasyonları (${stationData.count}) — İstasyon adına tıklayarak haritada odakla</h3>
+          <h3>${escapeHtml(areaLabel)} Şarj İstasyonları (${stationData.count}) — İstasyon adına tıklayarak haritada odakla</h3>
           <div id="chargingMap" class="yr-map"></div>
           <div id="stationCardsGrid" class="yr-grid">
             ${stationHtml || "<p>Bu ilçede istasyon bulunamadı.</p>"}
@@ -440,7 +440,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
     } else {
       results.insertAdjacentHTML("beforeend", `
         <div class="station-results">
-          <h3 id="fuelMapHeading">Akaryakıt İstasyonları yükleniyor...</h3>
+          <h3 id="fuelMapHeading">${escapeHtml(areaLabel)} ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))} İstasyon Haritası</h3>
           <div id="chargingMap" class="yr-map"></div>
           <div id="stationCardsGrid" class="yr-grid"></div>
         </div>
@@ -463,7 +463,6 @@ async function fetchAndRenderPrices(shouldScroll = false) {
 
       const mapHeading = document.getElementById("fuelMapHeading");
       const cardsGrid = document.getElementById("stationCardsGrid");
-      const areaLabel = districtText ? `${districtText} / ${city}` : city;
 
       if (mapHeading) {
         mapHeading.textContent = fuelStations.length > 0
@@ -479,17 +478,16 @@ async function fetchAndRenderPrices(shouldScroll = false) {
               p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
           );
           const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${Number(station.latitude)},${Number(station.longitude)}`;
-          const stationDistrict = districtText || station.district || city;
 
           return `
             <div class="yr-card station-card" data-station-key="${escapeHtml(key)}">
               <div class="yr-card-top">
                 <button type="button" class="station-focus-trigger" data-station-key="${escapeHtml(key)}">${escapeHtml(station.station_name || station.brand)}</button>
-                <span>${escapeHtml(stationDistrict)}</span>
+                <span>${escapeHtml(areaLabel)}</span>
               </div>
               <h3>${escapeHtml(station.brand)} · ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))}</h3>
               ${matchedPrice ? `<p><strong>Güncel Fiyat:</strong> ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT</p>` : ""}
-              <p>${escapeHtml(station.address || `${stationDistrict} / ${city}`)}</p>
+              <p>${escapeHtml(station.address || `${areaLabel}`)}</p>
               <p><a href="${gmapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Haritada Yol Tarifi Al</a></p>
             </div>
           `;
@@ -502,7 +500,6 @@ async function fetchAndRenderPrices(shouldScroll = false) {
           p => p.brand && station.brand &&
             p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
         );
-        const stationDistrict = districtText || station.district || city;
         const div = document.createElement("div");
         const strong = document.createElement("strong");
         strong.textContent = station.station_name || station.brand;
@@ -511,7 +508,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
           matchedPrice ? ` · ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT` : ""
         }`;
         const p2 = document.createElement("p");
-        p2.textContent = station.address || `${stationDistrict} / ${city}`;
+        p2.textContent = station.address || areaLabel;
         div.append(strong, p1, p2);
         return div;
       });
