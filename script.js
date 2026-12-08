@@ -206,39 +206,38 @@ function getFallbackStations(city, districtText, category) {
         brand: "Petrol Ofisi",
         station_name: "Petrol Ofisi Gölbaşı Merkez",
         address: "Ankara Caddesi, Gölbaşı / Ankara",
-        latitude: 39.7958,
-        longitude: 32.8072
+        latitude: 39.7968,
+        longitude: 32.8115
       },
       {
         id: "fb_golbasi_2",
         brand: "Opet",
         station_name: "Opet Gölbaşı Haymana Yolu",
-        address: "Haymana Yolu, Karşıyaka Mah., Gölbaşı / Ankara",
-        latitude: 39.7915,
-        longitude: 32.7965
+        address: "Haymana Bulvarı, Karşıyaka Mah., Gölbaşı / Ankara",
+        latitude: 39.7955,
+        longitude: 32.7925
       },
       {
         id: "fb_golbasi_3",
         brand: "Shell",
-        station_name: "Shell Gölbaşı Sahil",
-        address: "Mogan Sahil Yolu, Gölbaşı / Ankara",
-        latitude: 39.7865,
-        longitude: 32.8085
+        station_name: "Shell Gölbaşı Ankara Cad.",
+        address: "Ankara Caddesi, Bahçelievler Mah., Gölbaşı / Ankara",
+        latitude: 39.7892,
+        longitude: 32.8148
       },
       {
         id: "fb_golbasi_4",
         brand: "TotalEnergies",
         station_name: "TotalEnergies Gölbaşı Konya Yolu",
         address: "Konya Yolu, Gölbaşı / Ankara",
-        latitude: 39.7795,
-        longitude: 32.8035
+        latitude: 39.7825,
+        longitude: 32.8162
       }
     ].map(s => ({ ...s, category: catLabel }));
   }
 
   return [];
 }
-
 function focusStationOnMap(stationKey) {
   const entry = stationMarkersById.get(String(stationKey));
   if (!entry || !chargingMap) return;
