@@ -556,6 +556,16 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       }
 
       const center = await resolveAreaCenter(city, districtText);
+      console.log("AKARYAKIT İSTASYON VERİSİ:", fuelStations.length);
+      console.log("KOORDİNATLI İSTASYON:", fuelStations.filter(s =>
+      Number.isFinite(Number(s.latitude)) &&
+      Number.isFinite(Number(s.longitude)) &&
+      s.latitude !== null &&
+      s.longitude !== null &&
+      s.latitude !== "" &&
+      s.longitude !== ""
+      ).length);
+      console.log("İLK İSTASYON:", fuelStations[0]);
       initInteractiveMap(fuelStations, center, (station, lat, lng) => {
         const matchedPrice = prices.find(
           p => p.brand && station.brand &&
