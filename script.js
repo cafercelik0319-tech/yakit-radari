@@ -255,7 +255,8 @@ function renderFuelMap(stations, fallbackCenter, category, activePrices = []) {
       const lat = Number(station.latitude);
       const lng = Number(station.longitude);
       const matchedPrice = activePrices.find(
-        p => p.brand && station.brand && p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
+        p => p.brand && station.brand &&
+          p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
       );
 
       const popup = document.createElement("div");
@@ -451,6 +452,16 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         ? districtSelect.options[districtSelect.selectedIndex]?.textContent || ""
         : "";
 
+      results.insertAdjacentHTML("beforeend", `
+        <div class="station-results">
+          <h3 id="fuelMapHeading">Akaryakıt İstasyonları yükleniyor...</h3>
+          <div
+            id="chargingMap"
+            style="width:100%; height:420px; border-radius:14px; margin:16px 0;"
+          ></div>
+        </div>
+      `);
+
       const fuelParams = new URLSearchParams({ category: selectedCategory });
       if (cityCode) fuelParams.set("city", String(cityCode));
       if (districtId) fuelParams.set("district", String(districtId));
@@ -463,15 +474,12 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         if (fRes.ok && fData.success) fuelStations = fData.stations || [];
       } catch {}
 
-      results.insertAdjacentHTML("beforeend", `
-        <div class="station-results">
-          <h3>${selectedCategory.toLocaleUpperCase("tr-TR")} Harita Görünümü</h3>
-          <div
-            id="chargingMap"
-            style="width:100%; height:420px; border-radius:14px; margin:16px 0;"
-          ></div>
-        </div>
-      `);
+      const mapHeading = document.getElementById("fuelMapHeading");
+      if (mapHeading) {
+        mapHeading.textContent = fuelStations.length > 0
+          ? `Akaryakıt İstasyonları (${fuelStations.length})`
+          : `${selectedCategory.toLocaleUpperCase("tr-TR")} Bölge Haritası`;
+      }
 
       const center = await resolveAreaCenter(city, districtText);
       renderFuelMap(fuelStations, center, selectedCategory, prices);
