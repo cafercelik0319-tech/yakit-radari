@@ -162,7 +162,7 @@ async function getChargingDistricts(cityId) {
 
 async function resolveAreaCenter(city, districtText) {
   try {
-    const query = [districtText, city, "Türkiye"].filter(Boolean).join(" ");
+    const query = [districtText ? `${districtText} ilçesi` : "", city, "Türkiye"].filter(Boolean).join(" ");
     const params = new URLSearchParams({ q: query, limit: "3", lang: "default" });
     const res = await fetch("https://photon.komoot.io/api/?" + params.toString());
     if (!res.ok) return [39.9334, 32.8597];
@@ -256,12 +256,12 @@ function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
       bounds.push([lat, lng]);
     });
 
-    chargingMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+    chargingMap.fitBounds(bounds, { padding: [30, 30], maxZoom: districtSelect.value ? 15 : 14 });
   } else {
-    chargingMap.setView(fallbackCenter, districtSelect.value ? 12 : 10);
+    chargingMap.setView(fallbackCenter, districtSelect.value ? 13 : 10);
     L.circleMarker(fallbackCenter, { radius: 8 })
       .addTo(chargingMap)
-      .bindPopup(`${escapeHtml(citySelect.value)} bölge görünümü`)
+      .bindPopup(`${escapeHtml(districtSelect.value ? `${districtSelect.options[districtSelect.selectedIndex]?.textContent || ""} / ${citySelect.value}` : citySelect.value)} bölge görünümü`)
       .openPopup();
   }
 
@@ -337,7 +337,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
     );
 
     results.innerHTML = `
-      <div class="price-results-grid">
+      <div class="price-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
         ${prices.map(item => `
           <div class="price-card">
             <div class="price-card-top">
@@ -369,7 +369,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
     const cityCode = cityIds[city];
     const districtId = districtSelect.value;
     const districtText = districtId
-      ? districtSelect.options[districtSelect.selectedIndex]?.textContent || ""
+      ? (districtSelect.options[districtSelect.selectedIndex]?.textContent || "").trim()
       : "";
 
     if (selectedCategory === "elektrik") {
@@ -394,6 +394,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       const stationHtml = stations.map((station, idx) => {
         const key = String(station.id ?? idx);
         const titleText = station.station_name || station.operator || "Şarj istasyonu";
+        const areaLabel = districtText ? `${districtText} / ${city}` : (station.district || city);
         const gmapsUrl = (Number.isFinite(Number(station.latitude)) && Number.isFinite(Number(station.longitude)))
           ? `https://www.google.com/maps/search/?api=1&query=${Number(station.latitude)},${Number(station.longitude)}`
           : "";
@@ -402,7 +403,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
           <div class="price-card" data-station-key="${escapeHtml(key)}" style="cursor:pointer;">
             <div class="price-card-top">
               <strong class="station-focus-trigger" data-station-key="${escapeHtml(key)}" style="text-decoration:underline;cursor:pointer;">${escapeHtml(titleText)}</strong>
-              <span>${escapeHtml(station.district)}</span>
+              <span>${escapeHtml(areaLabel)}</span>
             </div>
             <h3>${escapeHtml(station.brand || station.operator)}</h3>
             <p>${escapeHtml(station.address || "Adres bilgisi bulunmuyor")}</p>
@@ -420,7 +421,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
             id="chargingMap"
             style="width:100%; height:440px; border-radius:14px; margin:16px 0;"
           ></div>
-          <div id="stationCardsGrid" class="price-results-grid">
+          <div id="stationCardsGrid" class="price-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
             ${stationHtml || "<p>Bu ilçede istasyon bulunamadı.</p>"}
           </div>
         </div>
@@ -434,7 +435,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         const p1 = document.createElement("p");
         p1.textContent = `${station.brand || station.operator || ""} · ${station.dc_power_summary || ""}`;
         const p2 = document.createElement("p");
-        p2.textContent = station.address || `${station.district} / ${station.city}`;
+        p2.textContent = station.address || `${districtText || station.district} / ${station.city}`;
         div.append(strong, p1, p2);
         return div;
       });
@@ -446,13 +447,16 @@ async function fetchAndRenderPrices(shouldScroll = false) {
             id="chargingMap"
             style="width:100%; height:440px; border-radius:14px; margin:16px 0;"
           ></div>
-          <div id="stationCardsGrid" class="price-results-grid"></div>
+          <div id="stationCardsGrid" class="price-results-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;"></div>
         </div>
       `);
 
       const fuelParams = new URLSearchParams({ category: selectedCategory });
       if (cityCode) fuelParams.set("city", String(cityCode));
-      if (districtId) fuelParams.set("district", String(districtId));
+      if (districtId) {
+        fuelParams.set("district", String(districtId));
+        if (districtText) fuelParams.set("district_name", districtText);
+      }
       if (brand) fuelParams.set("brand", brand);
 
       let fuelStations = [];
@@ -464,11 +468,12 @@ async function fetchAndRenderPrices(shouldScroll = false) {
 
       const mapHeading = document.getElementById("fuelMapHeading");
       const cardsGrid = document.getElementById("stationCardsGrid");
+      const areaLabel = districtText ? `${districtText} / ${city}` : city;
 
       if (mapHeading) {
         mapHeading.textContent = fuelStations.length > 0
-          ? `Akaryakıt İstasyonları (${fuelStations.length}) — İstasyon adına tıklayarak haritada odakla`
-          : `${selectedCategory.toLocaleUpperCase("tr-TR")} Bölge Haritası`;
+          ? `${areaLabel} Akaryakıt İstasyonları (${fuelStations.length}) — İstasyon adına tıklayarak haritada odakla`
+          : `${areaLabel} ${selectedCategory.toLocaleUpperCase("tr-TR")} Bölge Haritası`;
       }
 
       if (cardsGrid && fuelStations.length > 0) {
@@ -479,16 +484,17 @@ async function fetchAndRenderPrices(shouldScroll = false) {
               p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
           );
           const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${Number(station.latitude)},${Number(station.longitude)}`;
+          const stationDistrict = districtText || station.district || city;
 
           return `
             <div class="price-card" data-station-key="${escapeHtml(key)}" style="cursor:pointer;">
               <div class="price-card-top">
                 <strong class="station-focus-trigger" data-station-key="${escapeHtml(key)}" style="text-decoration:underline;cursor:pointer;">${escapeHtml(station.station_name || station.brand)}</strong>
-                <span>${escapeHtml(station.district || city)}</span>
+                <span>${escapeHtml(stationDistrict)}</span>
               </div>
               <h3>${escapeHtml(station.brand)} · ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))}</h3>
               ${matchedPrice ? `<p><strong>Güncel Fiyat:</strong> ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT</p>` : ""}
-              <p>${escapeHtml(station.address || `${station.district || city} / ${city}`)}</p>
+              <p>${escapeHtml(station.address || `${stationDistrict} / ${city}`)}</p>
               <p><a href="${gmapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Haritada Yol Tarifi Al</a></p>
             </div>
           `;
@@ -501,6 +507,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
           p => p.brand && station.brand &&
             p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
         );
+        const stationDistrict = districtText || station.district || city;
         const div = document.createElement("div");
         const strong = document.createElement("strong");
         strong.textContent = station.station_name || station.brand;
@@ -509,7 +516,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
           matchedPrice ? ` · ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT` : ""
         }`;
         const p2 = document.createElement("p");
-        p2.textContent = station.address || `${station.district || city} / ${city}`;
+        p2.textContent = station.address || `${stationDistrict} / ${city}`;
         div.append(strong, p1, p2);
         return div;
       });
