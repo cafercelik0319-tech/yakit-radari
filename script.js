@@ -563,7 +563,13 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         );
         const div = document.createElement("div");
         const strong = document.createElement("strong");
-        strong.textContent = station.station_name || station.brand;
+        strong.textContent =
+  station.station_name &&
+  !["Akaryakıt İstasyonu", "Fuel Station"].includes(station.station_name)
+    ? station.station_name
+    : station.brand && station.brand !== "Akaryakıt İstasyonu"
+      ? station.brand
+      : (station.address || "İsimsiz Akaryakıt İstasyonu").split(",")[0];
         const p1 = document.createElement("p");
         p1.style.margin = "4px 0";
         p1.textContent = `${station.brand} · ${selectedCategory.toLocaleUpperCase("tr-TR")}${
