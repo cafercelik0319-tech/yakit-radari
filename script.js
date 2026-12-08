@@ -151,6 +151,21 @@ async function getChargingDistricts(cityId) {
   return data.districts;
 }
 
+async function resolveAreaCenter(city, districtText) {
+  try {
+    const query = [districtText, city, "Türkiye"].filter(Boolean).join(" ");
+    const params = new URLSearchParams({ q: query, limit: "1", lang: "default" });
+    const res = await fetch("https://photon.komoot.io/api/?" + params.toString());
+    if (!res.ok) return [39.9334, 32.8597];
+    const data = await res.json();
+    const coords = data.features?.[0]?.geometry?.coordinates;
+    if (Array.isArray(coords) && Number.isFinite(coords[1]) && Number.isFinite(coords[0])) {
+      return [Number(coords[1]), Number(coords[0])];
+    }
+  } catch {}
+  return [39.9334, 32.8597];
+}
+
 function renderChargingMap(stations) {
   if (chargingMap) {
     chargingMap.remove();
@@ -213,6 +228,74 @@ function renderChargingMap(stations) {
     mapElement.innerHTML =
       '<p style="padding:20px;">Bu istasyonlar için harita koordinatı bulunamadı.</p>';
   }
+}
+
+function renderFuelMap(stations, fallbackCenter, category, activePrices = []) {
+  if (chargingMap) {
+    chargingMap.remove();
+    chargingMap = null;
+  }
+
+  const mapElement = document.getElementById("chargingMap");
+  if (!mapElement || !window.L) return;
+
+  chargingMap = L.map("chargingMap");
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap katkıda bulunanlar"
+  }).addTo(chargingMap);
+
+  const validStations = stations.filter(s =>
+    s.latitude !== null && s.longitude !== null &&
+    Number.isFinite(Number(s.latitude)) && Number.isFinite(Number(s.longitude))
+  );
+
+  if (validStations.length > 0) {
+    const bounds = [];
+    validStations.forEach(station => {
+      const lat = Number(station.latitude);
+      const lng = Number(station.longitude);
+      const matchedPrice = activePrices.find(
+        p => p.brand && station.brand && p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
+      );
+
+      const popup = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = station.station_name || station.brand;
+
+      const info = document.createElement("p");
+      info.textContent = `${station.brand} · ${category.toLocaleUpperCase("tr-TR")}${
+        matchedPrice ? ` · ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT` : ""
+      }`;
+
+      const addr = document.createElement("p");
+      addr.textContent = station.address || `${station.district} / ${station.city}`;
+
+      popup.append(title, info, addr);
+      L.marker([lat, lng]).addTo(chargingMap).bindPopup(popup);
+      bounds.push([lat, lng]);
+    });
+    chargingMap.fitBounds(bounds, { padding: [30, 30] });
+  } else {
+    chargingMap.setView(fallbackCenter, districtSelect.value ? 12 : 10);
+    const sorted = [...activePrices].sort((a, b) => Number(a.price) - Number(b.price));
+    const best = sorted[0];
+
+    const popup = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = districtSelect.value
+      ? `${citySelect.value} / ${districtSelect.options[districtSelect.selectedIndex]?.textContent || ""}`
+      : `${citySelect.value} Geneli`;
+
+    const summary = document.createElement("p");
+    summary.textContent = best
+      ? `En düşük ${category.toLocaleUpperCase("tr-TR")}: ${best.brand} — ${Number(best.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT`
+      : `${category.toLocaleUpperCase("tr-TR")} bölge görünümü`;
+
+    popup.append(title, summary);
+    L.marker(fallbackCenter).addTo(chargingMap).bindPopup(popup).openPopup();
+  }
+
+  setTimeout(() => chargingMap.invalidateSize(), 100);
 }
 
 async function fetchAndRenderPrices(shouldScroll = false) {
@@ -361,6 +444,37 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       `);
 
       renderChargingMap(stationData.stations);
+    } else {
+      const cityCode = cityIds[city];
+      const districtId = districtSelect.value;
+      const districtText = districtId
+        ? districtSelect.options[districtSelect.selectedIndex]?.textContent || ""
+        : "";
+
+      const fuelParams = new URLSearchParams({ category: selectedCategory });
+      if (cityCode) fuelParams.set("city", String(cityCode));
+      if (districtId) fuelParams.set("district", String(districtId));
+      if (brand) fuelParams.set("brand", brand);
+
+      let fuelStations = [];
+      try {
+        const fRes = await fetch(`${API_BASE}/api/fuel-stations?${fuelParams.toString()}`);
+        const fData = await fRes.json();
+        if (fRes.ok && fData.success) fuelStations = fData.stations || [];
+      } catch {}
+
+      results.insertAdjacentHTML("beforeend", `
+        <div class="station-results">
+          <h3>${selectedCategory.toLocaleUpperCase("tr-TR")} Harita Görünümü</h3>
+          <div
+            id="chargingMap"
+            style="width:100%; height:420px; border-radius:14px; margin:16px 0;"
+          ></div>
+        </div>
+      `);
+
+      const center = await resolveAreaCenter(city, districtText);
+      renderFuelMap(fuelStations, center, selectedCategory, prices);
     }
   } catch (error) {
     results.innerHTML = `
