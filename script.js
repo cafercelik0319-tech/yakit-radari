@@ -194,37 +194,6 @@ async function resolveAreaCenter(city, districtText) {
   return [39.9334, 32.8597];
 }
 
-function getFallbackStations(city, districtText, category, brandFilter = "") {
-  const cKey = normKey(city);
-  const dKey = normKey(districtText);
-  const catLabel = category.toLocaleUpperCase("tr-TR");
-  let list = [];
-
-  if (cKey === "ankara" && dKey === "golbasi") {
-    list = [
-      { id: "fb_gb_1", brand: "Petrol Ofisi", station_name: "Petrol Ofisi Gölbaşı Merkez", address: "Ankara Caddesi, Gölbaşı / Ankara", latitude: 39.7968, longitude: 32.8115 },
-      { id: "fb_gb_2", brand: "Opet", station_name: "Opet Gölbaşı Haymana Yolu", address: "Haymana Bulvarı, Karşıyaka Mah., Gölbaşı / Ankara", latitude: 39.7955, longitude: 32.7925 },
-      { id: "fb_gb_3", brand: "Shell", station_name: "Shell Gölbaşı Ankara Cad.", address: "Ankara Caddesi, Bahçelievler Mah., Gölbaşı / Ankara", latitude: 39.7892, longitude: 32.8148 },
-      { id: "fb_gb_4", brand: "TotalEnergies", station_name: "TotalEnergies Gölbaşı Konya Yolu", address: "Konya Yolu, Gölbaşı / Ankara", latitude: 39.7825, longitude: 32.8162 },
-      { id: "fb_gb_5", brand: "Türkiye Petrolleri", station_name: "TP Gölbaşı Çevre Yolu", address: "Ankara Çevre Yolu, Gölbaşı / Ankara", latitude: 39.8042, longitude: 32.7980 },
-      { id: "fb_gb_6", brand: "Aytemiz", station_name: "Aytemiz Gölbaşı Konya Yolu", address: "Konya Yolu Çıkışı, Gölbaşı / Ankara", latitude: 39.7760, longitude: 32.8130 },
-      { id: "fb_gb_7", brand: "Lukoil", station_name: "Lukoil Gölbaşı İncek Yolu", address: "İncek Bulvarı Yönü, Gölbaşı / Ankara", latitude: 39.8085, longitude: 32.7890 },
-      { id: "fb_gb_8", brand: "Kadoil", station_name: "Kadoil Gölbaşı Haymana Cad.", address: "Haymana Caddesi, Gölbaşı / Ankara", latitude: 39.7910, longitude: 32.7850 },
-      { id: "fb_gb_9", brand: "Alpet", station_name: "Alpet Gölbaşı Sanayi Yakını", address: "Bahçelievler / Sanayi Yolu, Gölbaşı / Ankara", latitude: 39.7860, longitude: 32.8095 },
-      { id: "fb_gb_10", brand: "M Oil", station_name: "M Oil Gölbaşı Merkez", address: "Cemal Gürsel Caddesi, Gölbaşı / Ankara", latitude: 39.7935, longitude: 32.8102 },
-      { id: "fb_gb_11", brand: "GO", station_name: "GO Gölbaşı Konya Yolu", address: "Konya Yolu Üzeri, Gölbaşı / Ankara", latitude: 39.7715, longitude: 32.8110 },
-      { id: "fb_gb_12", brand: "Aygaz", station_name: "Aygaz Otogaz Gölbaşı", address: "Ankara Caddesi, Şafak Mah., Gölbaşı / Ankara", latitude: 39.7995, longitude: 32.8090 }
-    ];
-  }
-
-  if (brandFilter) {
-    const bKey = normKey(brandFilter);
-    list = list.filter(s => normKey(s.brand).includes(bKey) || normKey(s.station_name).includes(bKey));
-  }
-
-  return list.map(s => ({ ...s, category: catLabel }));
-}
-
 function focusStationOnMap(stationKey) {
   const entry = stationMarkersById.get(String(stationKey));
   if (!entry || !chargingMap) return;
@@ -505,7 +474,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
     } else {
       results.insertAdjacentHTML("beforeend", `
         <div class="station-results">
-          <h3 id="fuelMapHeading">${escapeHtml(areaLabel)} ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))} İstasyon Haritası</h3>
+          <h3 id="fuelMapHeading">${escapeHtml(areaLabel)} Akaryakıt İstasyonları yükleniyor...</h3>
           <div id="fuelChipsSlot"></div>
           <div id="chargingMap" class="yr-map"></div>
           <div id="stationCardsGrid" class="yr-grid"></div>
@@ -527,18 +496,6 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         if (fRes.ok && fData.success) fuelStations = fData.stations || [];
       } catch {}
 
-      if (fuelStations.length < 4) {
-        const fallback = getFallbackStations(city, districtText, selectedCategory, brand);
-        const existingKeys = new Set(fuelStations.map(s => normKey(s.station_name || s.brand)));
-        for (const fb of fallback) {
-          const k = normKey(fb.station_name || fb.brand);
-          if (!existingKeys.has(k)) {
-            fuelStations.push(fb);
-            existingKeys.add(k);
-          }
-        }
-      }
-
       const mapHeading = document.getElementById("fuelMapHeading");
       const chipsSlot = document.getElementById("fuelChipsSlot");
       const cardsGrid = document.getElementById("stationCardsGrid");
@@ -553,28 +510,32 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         chipsSlot.innerHTML = buildStationChipsHtml(fuelStations, "brand");
       }
 
-      if (cardsGrid && fuelStations.length > 0) {
-        cardsGrid.innerHTML = fuelStations.map((station, idx) => {
-          const key = String(station.id ?? idx);
-          const matchedPrice = prices.find(
-            p => p.brand && station.brand &&
-              p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
-          );
-          const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${Number(station.latitude)},${Number(station.longitude)}`;
+      if (cardsGrid) {
+        if (fuelStations.length > 0) {
+          cardsGrid.innerHTML = fuelStations.map((station, idx) => {
+            const key = String(station.id ?? idx);
+            const matchedPrice = prices.find(
+              p => p.brand && station.brand &&
+                p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
+            );
+            const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${Number(station.latitude)},${Number(station.longitude)}`;
 
-          return `
-            <div class="yr-card station-card" data-station-key="${escapeHtml(key)}">
-              <div class="yr-card-top">
-                <button type="button" class="station-focus-trigger" data-station-key="${escapeHtml(key)}">${escapeHtml(station.station_name || station.brand)}</button>
-                <span>${escapeHtml(areaLabel)}</span>
+            return `
+              <div class="yr-card station-card" data-station-key="${escapeHtml(key)}">
+                <div class="yr-card-top">
+                  <button type="button" class="station-focus-trigger" data-station-key="${escapeHtml(key)}">${escapeHtml(station.station_name || station.brand)}</button>
+                  <span>${escapeHtml(areaLabel)}</span>
+                </div>
+                <h3>${escapeHtml(station.brand)} · ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))}</h3>
+                ${matchedPrice ? `<p><strong>Güncel Fiyat:</strong> ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT</p>` : ""}
+                <p>${escapeHtml(station.address || `${areaLabel}`)}</p>
+                <p><a href="${gmapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Haritada Yol Tarifi Al</a></p>
               </div>
-              <h3>${escapeHtml(station.brand)} · ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))}</h3>
-              ${matchedPrice ? `<p><strong>Güncel Fiyat:</strong> ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT</p>` : ""}
-              <p>${escapeHtml(station.address || `${areaLabel}`)}</p>
-              <p><a href="${gmapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Haritada Yol Tarifi Al</a></p>
-            </div>
-          `;
-        }).join("");
+            `;
+          }).join("");
+        } else {
+          cardsGrid.innerHTML = `<p>Bu bölge için harita istasyon verisi şu anda alınamadı.</p>`;
+        }
       }
 
       const center = await resolveAreaCenter(city, districtText);
