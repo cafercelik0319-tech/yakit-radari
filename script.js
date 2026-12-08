@@ -1,3 +1,4 @@
+
 const citySelect = document.getElementById("citySelect");
 const districtSelect = document.getElementById("districtSelect");
 const searchButton = document.getElementById("searchButton");
@@ -303,7 +304,7 @@ function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
 }
 
 async function fetchAndRenderPrices(shouldScroll = false) {
-    const currentRequestId = ++renderRequestId;
+  const currentRequestId = ++renderRequestId;
   const city = citySelect.value;
   const district = districtSelect.value;
   const brand = brandSelect.value;
@@ -340,7 +341,8 @@ async function fetchAndRenderPrices(shouldScroll = false) {
 
     const response = await fetch(`${API_BASE}/api/prices?${params.toString()}`);
     const data = await response.json();
-        if (currentRequestId !== renderRequestId) return;
+
+    if (currentRequestId !== renderRequestId) return;
 
     if (!response.ok || !data.success) {
       throw new Error(data.error || "Fiyatlar alınamadı.");
@@ -421,7 +423,8 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         `${API_BASE}/api/charging-stations?${stationParams.toString()}`
       );
       const stationData = await stationResponse.json();
-            if (currentRequestId !== renderRequestId) return;
+
+      if (currentRequestId !== renderRequestId) return;
 
       if (!stationResponse.ok || !stationData.success) {
         throw new Error("Şarj istasyonları alınamadı.");
@@ -490,21 +493,35 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         </div>
       `);
 
-      const fuelParams = new URLSearchParams({ category: selectedCategory });
+      // DÜZELTME: Akaryakıt istasyonları için kategori parametresi gönderilmiyor.
+      // Böylece Worker'ın city=34 ile döndürdüğü istasyon listesi alınır.
+      const fuelParams = new URLSearchParams();
+
       if (cityCode) fuelParams.set("city", String(cityCode));
+
       if (districtId) {
         fuelParams.set("district", String(districtId));
         if (districtText) fuelParams.set("district_name", districtText);
       }
+
       if (brand) fuelParams.set("brand", brand);
 
       let fuelStations = [];
+
       try {
         const fRes = await fetch(`${API_BASE}/api/fuel-stations?${fuelParams.toString()}`);
         const fData = await fRes.json();
-                if (currentRequestId !== renderRequestId) return;
-        if (fRes.ok && fData.success) fuelStations = fData.stations || [];
-      } catch {}
+
+        if (currentRequestId !== renderRequestId) return;
+
+        if (fRes.ok && fData.success) {
+          fuelStations = Array.isArray(fData.stations) ? fData.stations : [];
+        } else {
+          console.error("Akaryakıt istasyon API hatası:", fData);
+        }
+      } catch (error) {
+        console.error("Akaryakıt istasyonları alınamadı:", error);
+      }
 
       const mapHeading = document.getElementById("fuelMapHeading");
       const chipsSlot = document.getElementById("fuelChipsSlot");
@@ -533,22 +550,22 @@ async function fetchAndRenderPrices(shouldScroll = false) {
             return `
               <div class="yr-card station-card" data-station-key="${escapeHtml(key)}">
                 <div class="yr-card-top">
-                 <button type="button" class="station-focus-trigger" data-station-key="${escapeHtml(key)}">${escapeHtml(
-  station.station_name &&
-  !["Akaryakıt İstasyonu", "Fuel Station"].includes(station.station_name)
-    ? station.station_name
-    : station.brand && station.brand !== "Akaryakıt İstasyonu"
-      ? station.brand
-      : (station.address || "İsimsiz Akaryakıt İstasyonu").split(",")[0]
-)}</button>
+                  <button type="button" class="station-focus-trigger" data-station-key="${escapeHtml(key)}">${escapeHtml(
+                    station.station_name &&
+                    !["Akaryakıt İstasyonu", "Fuel Station"].includes(station.station_name)
+                      ? station.station_name
+                      : station.brand && station.brand !== "Akaryakıt İstasyonu"
+                        ? station.brand
+                        : (station.address || "İsimsiz Akaryakıt İstasyonu").split(",")[0]
+                  )}</button>
                   <span>${escapeHtml(areaLabel)}</span>
                 </div>
                 <h3>${escapeHtml(station.brand)} · ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))}</h3>
                 ${matchedPrice ? `<p><strong>Güncel Fiyat:</strong> ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT</p>` : ""}
                 <p>${escapeHtml(station.address || `${areaLabel}`)}</p>
                 ${(!station.station_name || ["Akaryakıt İstasyonu", "Fuel Station"].includes(station.station_name)) && !station.brand ? `
-  <p class="station-status-note">⚠️ Varlığından emin olunamayan, daha önce açılmış ancak şu an aktif olup olmadığı bilinmeyen istasyon.</p>
-` : ""}
+                  <p class="station-status-note">⚠️ Varlığından emin olunamayan, daha önce açılmış ancak şu an aktif olup olmadığı bilinmeyen istasyon.</p>
+                ` : ""}
                 <p><a href="${gmapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Haritada Yol Tarifi Al</a></p>
               </div>
             `;
@@ -559,43 +576,51 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       }
 
       const center = await resolveAreaCenter(city, districtText);
+
       console.log("AKARYAKIT İSTASYON VERİSİ:", fuelStations.length);
       console.log("KOORDİNATLI İSTASYON:", fuelStations.filter(s =>
-      Number.isFinite(Number(s.latitude)) &&
-      Number.isFinite(Number(s.longitude)) &&
-      s.latitude !== null &&
-      s.longitude !== null &&
-      s.latitude !== "" &&
-      s.longitude !== ""
+        Number.isFinite(Number(s.latitude)) &&
+        Number.isFinite(Number(s.longitude)) &&
+        s.latitude !== null &&
+        s.longitude !== null &&
+        s.latitude !== "" &&
+        s.longitude !== ""
       ).length);
       console.log("İLK İSTASYON:", fuelStations[0]);
+
       initInteractiveMap(fuelStations, center, (station, lat, lng) => {
         const matchedPrice = prices.find(
           p => p.brand && station.brand &&
             p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
         );
+
         const div = document.createElement("div");
         const strong = document.createElement("strong");
+
         strong.textContent =
-  station.station_name &&
-  !["Akaryakıt İstasyonu", "Fuel Station"].includes(station.station_name)
-    ? station.station_name
-    : station.brand && station.brand !== "Akaryakıt İstasyonu"
-      ? station.brand
-      : (station.address || "İsimsiz Akaryakıt İstasyonu").split(",")[0];
+          station.station_name &&
+          !["Akaryakıt İstasyonu", "Fuel Station"].includes(station.station_name)
+            ? station.station_name
+            : station.brand && station.brand !== "Akaryakıt İstasyonu"
+              ? station.brand
+              : (station.address || "İsimsiz Akaryakıt İstasyonu").split(",")[0];
+
         const p1 = document.createElement("p");
         p1.style.margin = "4px 0";
         p1.textContent = `${station.brand} · ${selectedCategory.toLocaleUpperCase("tr-TR")}${
           matchedPrice ? ` · ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT` : ""
         }`;
+
         const p2 = document.createElement("p");
         p2.style.margin = "4px 0";
         p2.textContent = station.address || areaLabel;
+
         const link = document.createElement("a");
         link.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
         link.target = "_blank";
         link.rel = "noopener";
         link.textContent = "Google Haritalar'da Yol Tarifi Al →";
+
         div.append(strong, p1, p2, link);
         return div;
       });
@@ -687,12 +712,15 @@ categoryCards.forEach(card => {
 });
 
 searchButton.addEventListener("click", () => fetchAndRenderPrices(true));
+
 brandSelect.addEventListener("change", () => {
   if (citySelect.value) fetchAndRenderPrices(false);
 });
+
 districtSelect.addEventListener("change", () => {
   if (citySelect.value) fetchAndRenderPrices(false);
 });
+
 sortSelect.addEventListener("change", () => {
   if (citySelect.value) fetchAndRenderPrices(false);
 });
