@@ -533,7 +533,14 @@ async function fetchAndRenderPrices(shouldScroll = false) {
             return `
               <div class="yr-card station-card" data-station-key="${escapeHtml(key)}">
                 <div class="yr-card-top">
-                  <button type="button" class="station-focus-trigger" data-station-key="${escapeHtml(key)}">${escapeHtml(station.station_name || station.brand)}</button>
+                 <button type="button" class="station-focus-trigger" data-station-key="${escapeHtml(key)}">${escapeHtml(
+  station.station_name &&
+  !["Akaryakıt İstasyonu", "Fuel Station"].includes(station.station_name)
+    ? station.station_name
+    : station.brand && station.brand !== "Akaryakıt İstasyonu"
+      ? station.brand
+      : (station.address || "İsimsiz Akaryakıt İstasyonu").split(",")[0]
+)}</button>
                   <span>${escapeHtml(areaLabel)}</span>
                 </div>
                 <h3>${escapeHtml(station.brand)} · ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))}</h3>
