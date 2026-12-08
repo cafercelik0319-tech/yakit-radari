@@ -31,6 +31,29 @@ const CHARGING_BRANDS = [
   "RHG Enertürk", "AOSTECHNOLOGY"
 ];
 
+const DISTRICT_COORDS = {
+  "ankara|golbasi": [39.7950, 32.8065],
+  "ankara|cankaya": [39.9033, 32.8627],
+  "ankara|yenimahalle": [39.9632, 32.8047],
+  "ankara|keciore": [39.9984, 32.8634],
+  "ankara|etimesgut": [39.9456, 32.6817],
+  "ankara|sincan": [39.9694, 32.5811],
+  "ankara|mamak": [39.9272, 32.9156],
+  "ankara|polatli": [39.5844, 32.1478]
+};
+
+function normKey(str) {
+  return String(str || "")
+    .toLocaleLowerCase("tr-TR")
+    .replace(/ı/g, "i")
+    .replace(/ş/g, "s")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .trim();
+}
+
 function escapeHtml(value) {
   return String(value || "")
     .replace(/&/g, "&amp;")
@@ -161,8 +184,13 @@ async function getChargingDistricts(cityId) {
 }
 
 async function resolveAreaCenter(city, districtText) {
+  const key = `${normKey(city)}|${normKey(districtText)}`;
+  if (DISTRICT_COORDS[key]) {
+    return DISTRICT_COORDS[key];
+  }
+
   try {
-    const query = [districtText ? `${districtText} ilçesi` : "", city, "Türkiye"].filter(Boolean).join(" ");
+    const query = [districtText ? `${districtText} merkez` : "", city, "Türkiye"].filter(Boolean).join(" ");
     const params = new URLSearchParams({ q: query, limit: "3", lang: "default" });
     const res = await fetch("https://photon.komoot.io/api/?" + params.toString());
     if (!res.ok) return [39.9334, 32.8597];
@@ -170,7 +198,8 @@ async function resolveAreaCenter(city, districtText) {
     for (const feat of (data.features || [])) {
       const coords = feat.geometry?.coordinates;
       const code = String(feat.properties?.countrycode || "").toLowerCase();
-      if (Array.isArray(coords) && (!code || code === "tr")) {
+      const osmType = String(feat.properties?.osm_value || "").toLowerCase();
+      if (Array.isArray(coords) && (!code || code === "tr") && osmType !== "radio" && osmType !== "tower") {
         const lat = Number(coords[1]);
         const lon = Number(coords[0]);
         if (Number.isFinite(lat) && Number.isFinite(lon)) {
@@ -261,10 +290,6 @@ function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
     chargingMap.fitBounds(bounds, { padding: [30, 30], maxZoom: districtSelect.value ? 15 : 14 });
   } else {
     chargingMap.setView(fallbackCenter, districtSelect.value ? 13 : 10);
-    L.circleMarker(fallbackCenter, { radius: 8 })
-      .addTo(chargingMap)
-      .bindPopup(`${escapeHtml(districtSelect.value ? `${districtSelect.options[districtSelect.selectedIndex]?.textContent || ""} / ${citySelect.value}` : citySelect.value)} bölge görünümü`)
-      .openPopup();
   }
 
   setTimeout(() => chargingMap.invalidateSize(), 150);
