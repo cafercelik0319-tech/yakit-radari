@@ -63,30 +63,13 @@ function escapeHtml(value) {
 }
 
 function isRealFuelBrand(name) {
-  const n = String(name || "")
-    .toLocaleLowerCase("tr-TR")
-    .replace(/ı/g, "i")
-    .replace(/ş/g, "s")
-    .replace(/ğ/g, "g")
-    .replace(/ü/g, "u")
-    .replace(/ö/g, "o")
-    .replace(/ç/g, "c")
-    .trim();
-
+  const n = normKey(name);
   if (!n || n.length > 30) return false;
   if (/\b(turizm|faktoring|finans|holding|bank|yatirim|sigorta|insaat|gida|tekstil|enerji|menkul)\b/.test(n)) {
     return false;
   }
 
-  const allAllowed = [...LIQUID_FUEL_BRANDS, ...LPG_ONLY_BRANDS, "Total", "TP", "Moil", "BP"].map(b =>
-    b.toLocaleLowerCase("tr-TR")
-      .replace(/ı/g, "i")
-      .replace(/ş/g, "s")
-      .replace(/ğ/g, "g")
-      .replace(/ü/g, "u")
-      .replace(/ö/g, "o")
-      .replace(/ç/g, "c")
-  );
+  const allAllowed = [...LIQUID_FUEL_BRANDS, ...LPG_ONLY_BRANDS, "Total", "TP", "Moil", "BP"].map(b => normKey(b));
 
   return allAllowed.some(allowed =>
     n === allowed || n.startsWith(allowed + " ") || n.endsWith(" " + allowed)
@@ -215,6 +198,11 @@ function focusStationOnMap(stationKey) {
   const entry = stationMarkersById.get(String(stationKey));
   if (!entry || !chargingMap) return;
 
+  document.querySelectorAll(".station-chip").forEach(chip => {
+    const isSelected = chip.getAttribute("data-station-key") === String(stationKey);
+    chip.classList.toggle("active", isSelected);
+  });
+
   document.querySelectorAll("#stationCardsGrid .station-card").forEach(card => {
     const isSelected = card.getAttribute("data-station-key") === String(stationKey);
     card.style.borderColor = isSelected ? "#0f766e" : "#e5e7eb";
@@ -224,6 +212,19 @@ function focusStationOnMap(stationKey) {
   chargingMap.invalidateSize();
   chargingMap.flyTo([entry.lat, entry.lng], 15, { duration: 0.65 });
   entry.marker.openPopup();
+}
+
+function buildStationChipsHtml(stations, fallbackBrandKey = "brand") {
+  if (!stations || stations.length === 0) return "";
+  return `
+    <div class="station-chips-bar" id="stationChipsBar">
+      ${stations.map((station, idx) => {
+        const key = String(station.id ?? idx);
+        const label = station.station_name || station[fallbackBrandKey] || station.operator || "İstasyon";
+        return `<button type="button" class="station-chip" data-station-key="${escapeHtml(key)}">${escapeHtml(label)}</button>`;
+      }).join("")}
+    </div>
+  `;
 }
 
 function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
@@ -443,6 +444,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       results.insertAdjacentHTML("beforeend", `
         <div class="station-results">
           <h3>${escapeHtml(areaLabel)} Şarj İstasyonları (${stationData.count}) — İstasyon adına tıklayarak haritada odakla</h3>
+          ${buildStationChipsHtml(stations, "operator")}
           <div id="chargingMap" class="yr-map"></div>
           <div id="stationCardsGrid" class="yr-grid">
             ${stationHtml || "<p>Bu ilçede istasyon bulunamadı.</p>"}
@@ -451,21 +453,29 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       `);
 
       const center = await resolveAreaCenter(city, districtText);
-      initInteractiveMap(stations, center, (station) => {
+      initInteractiveMap(stations, center, (station, lat, lng) => {
         const div = document.createElement("div");
         const strong = document.createElement("strong");
         strong.textContent = station.station_name || station.operator || "Şarj istasyonu";
         const p1 = document.createElement("p");
+        p1.style.margin = "4px 0";
         p1.textContent = `${station.brand || station.operator || ""} · ${station.dc_power_summary || ""}`;
         const p2 = document.createElement("p");
+        p2.style.margin = "4px 0";
         p2.textContent = station.address || `${districtText || station.district} / ${station.city}`;
-        div.append(strong, p1, p2);
+        const link = document.createElement("a");
+        link.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "Google Haritalar'da Yol Tarifi Al →";
+        div.append(strong, p1, p2, link);
         return div;
       });
     } else {
       results.insertAdjacentHTML("beforeend", `
         <div class="station-results">
           <h3 id="fuelMapHeading">${escapeHtml(areaLabel)} ${escapeHtml(selectedCategory.toLocaleUpperCase("tr-TR"))} İstasyon Haritası</h3>
+          <div id="fuelChipsSlot"></div>
           <div id="chargingMap" class="yr-map"></div>
           <div id="stationCardsGrid" class="yr-grid"></div>
         </div>
@@ -487,12 +497,17 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       } catch {}
 
       const mapHeading = document.getElementById("fuelMapHeading");
+      const chipsSlot = document.getElementById("fuelChipsSlot");
       const cardsGrid = document.getElementById("stationCardsGrid");
 
       if (mapHeading) {
         mapHeading.textContent = fuelStations.length > 0
           ? `${areaLabel} Akaryakıt İstasyonları (${fuelStations.length}) — İstasyon adına tıklayarak haritada odakla`
           : `${areaLabel} ${selectedCategory.toLocaleUpperCase("tr-TR")} Bölge Haritası`;
+      }
+
+      if (chipsSlot && fuelStations.length > 0) {
+        chipsSlot.innerHTML = buildStationChipsHtml(fuelStations, "brand");
       }
 
       if (cardsGrid && fuelStations.length > 0) {
@@ -520,7 +535,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       }
 
       const center = await resolveAreaCenter(city, districtText);
-      initInteractiveMap(fuelStations, center, (station) => {
+      initInteractiveMap(fuelStations, center, (station, lat, lng) => {
         const matchedPrice = prices.find(
           p => p.brand && station.brand &&
             p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
@@ -529,12 +544,19 @@ async function fetchAndRenderPrices(shouldScroll = false) {
         const strong = document.createElement("strong");
         strong.textContent = station.station_name || station.brand;
         const p1 = document.createElement("p");
+        p1.style.margin = "4px 0";
         p1.textContent = `${station.brand} · ${selectedCategory.toLocaleUpperCase("tr-TR")}${
           matchedPrice ? ` · ${Number(matchedPrice.price).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ₺/LT` : ""
         }`;
         const p2 = document.createElement("p");
+        p2.style.margin = "4px 0";
         p2.textContent = station.address || areaLabel;
-        div.append(strong, p1, p2);
+        const link = document.createElement("a");
+        link.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "Google Haritalar'da Yol Tarifi Al →";
+        div.append(strong, p1, p2, link);
         return div;
       });
     }
@@ -550,7 +572,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
 }
 
 document.addEventListener("click", function (e) {
-  const trigger = e.target.closest(".station-focus-trigger, .station-card");
+  const trigger = e.target.closest(".station-chip, .station-focus-trigger, .station-card");
   if (!trigger || e.target.closest("a")) return;
   const key = trigger.getAttribute("data-station-key");
   if (key) {
@@ -570,6 +592,8 @@ citySelect.addEventListener("change", async function () {
     districtSelect.disabled = false;
     return;
   }
+
+  fetchAndRenderPrices(false);
 
   try {
     const districts = await getChargingDistricts(cityCode);
