@@ -7,7 +7,7 @@ const sortSelect = document.getElementById("sortSelect");
 
 let selectedCategory = "benzin";
 let chargingMap = null;
-let stationMarkersById = new Map();
+const stationMarkersById = new Map();
 const cityIds = {};
 
 const API_BASE = "https://yakit-radari-api.cafercelik0319.workers.dev";
@@ -55,7 +55,7 @@ function isRealFuelBrand(name) {
     return false;
   }
 
-  const allAllowed = [...LIQUID_FUEL_BRANDS, ...LPG_ONLY_BRANDS, "Total", "TP", "Moil"].map(b =>
+  const allAllowed = [...LIQUID_FUEL_BRANDS, ...LPG_ONLY_BRANDS, "Total", "TP", "Moil", "BP"].map(b =>
     b.toLocaleLowerCase("tr-TR")
       .replace(/ı/g, "i")
       .replace(/ş/g, "s")
@@ -205,8 +205,21 @@ function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
   }
   stationMarkersById.clear();
 
-  const mapElement = document.getElementById("chargingMap");
-  if (!mapElement || !window.L) return;
+  let mapElement = document.getElementById("chargingMap");
+  if (!mapElement) {
+    const container = document.getElementById("priceResults");
+    if (!container) return;
+    const wrapper = document.createElement("div");
+    wrapper.className = "station-results";
+    wrapper.innerHTML = `<div id="chargingMap" style="width:100%;height:440px;border-radius:14px;margin:16px 0;"></div>`;
+    container.appendChild(wrapper);
+    mapElement = document.getElementById("chargingMap");
+  }
+
+  if (!window.L) {
+    mapElement.innerHTML = '<p style="padding:16px;">Leaflet harita kütüphanesi yüklenemedi.</p>';
+    return;
+  }
 
   chargingMap = L.map("chargingMap");
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -252,7 +265,7 @@ function initInteractiveMap(stations, fallbackCenter, popupBuilder) {
       .openPopup();
   }
 
-  setTimeout(() => chargingMap.invalidateSize(), 120);
+  setTimeout(() => chargingMap.invalidateSize(), 150);
 }
 
 async function fetchAndRenderPrices(shouldScroll = false) {
