@@ -405,6 +405,8 @@ async function fetchAndRenderPrices(shouldScroll = false) {
               <small>₺ / ${(item.unit || "TL/LT").replace("TL/", "")}</small>
             </div>
             <p>${escapeHtml(item.city)} · KDV dahil</p>
+            ${data.price_date ? `<small>Fiyat tarihi: ${escapeHtml(data.price_date)}</small>` : ""}
+            ${data.source_updated_at ? `<small>Kaynak son güncelleme: ${escapeHtml(data.source_updated_at)}</small>` : ""}
             ${item.tariff_date ? `<small>Tarife tarihi: ${escapeHtml(item.tariff_date)}</small>` : ""}
           </div>
         `).join("")}
