@@ -26,10 +26,21 @@ const LPG_ONLY_BRANDS = [
 ];
 
 const CHARGING_BRANDS = [
-  "ZES", "Eşarj", "Trugo", "Voltrun", "Sharz.net", "Beefull",
-  "Shell Recharge", "Otopriz", "Ovolt", "EN YAKIT", "Astor Şarj",
-  "Aksa Şarj", "Powersarj", "GIOEV", "Oncharge", "Wat Mobilite",
-  "RHG Enertürk", "AOSTECHNOLOGY"
+  "Otopriz",
+  "Eşarj",
+  "Ovolt",
+  "Sharz.net",
+  "WAT Mobilite",
+  "Aksa Şarj",
+  "Trugo",
+  "ZES",
+  "OnCharge",
+  "Beefull",
+  "Shell Recharge",
+  "Astor Şarj",
+  "EnYakıt",
+  "D-Charge",
+  "Otojet"
 ];
 
 const DISTRICT_COORDS = {
