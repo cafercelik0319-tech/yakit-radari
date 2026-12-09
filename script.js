@@ -117,7 +117,12 @@ function updateBrandOptions(category, dynamicItems = []) {
         continue;
       }
     }
-    merged.add(rawBrand);
+    if (![...merged].some(name =>
+  String(name).trim().toLocaleLowerCase("tr-TR") ===
+  rawBrand.trim().toLocaleLowerCase("tr-TR")
+)) {
+  merged.add(rawBrand);
+}
   }
 
   brandSelect.innerHTML = `<option value="">Tüm Markalar</option>`;
