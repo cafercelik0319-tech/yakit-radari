@@ -13,8 +13,8 @@ a{color:inherit}
 .brand b{color:var(--green)}
 
 .brand-mark{
-  width:44px;
-  height:44px;
+  width:64px;
+  height:64px;
   border-radius:0;
   background:transparent;
   display:flex;
@@ -24,8 +24,8 @@ a{color:inherit}
 }
 
 .brand-logo{
-  width:44px;
-  height:44px;
+  width:64px;
+  height:64px;
   object-fit:contain;
   display:block;
 }
