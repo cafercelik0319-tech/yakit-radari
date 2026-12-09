@@ -567,10 +567,7 @@ async function fetchAndRenderPrices(shouldScroll = false) {
       ).length);
       console.log("İLK İSTASYON:", fuelStations[0]);
       initInteractiveMap(fuelStations, center, (station, lat, lng) => {
-        const matchedPrice = prices.find(
-          p => p.brand && station.brand &&
-            p.brand.toLocaleLowerCase("tr-TR").includes(station.brand.toLocaleLowerCase("tr-TR"))
-        );
+       const matchedPrice = null;
         const div = document.createElement("div");
         const strong = document.createElement("strong");
         strong.textContent =
