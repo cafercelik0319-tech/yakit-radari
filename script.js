@@ -711,3 +711,161 @@ sortSelect.addEventListener("change", () => {
 
 updateBrandOptions(selectedCategory);
 loadCities();
+
+/* YAKIT RADARI - ARAÇ VE YOLCULUK HESAPLAYICI
+   Mevcut fiyat karşılaştırma ve harita kodundan bağımsız çalışır. */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const calc = {
+    city: $('calcCity'), fuel: $('calcFuelType'), brand: $('calcBrand'), price: $('calcManualPrice'),
+    tank: $('calcTankCapacity'), level: $('calcCurrentFuel'), km: $('calcDrivenKm'), liters: $('calcConsumedLiters'),
+    trip: $('calcTripDistance'), round: $('calcRoundTrip'), daily: $('calcDailyKm'), days: $('calcDaysPerMonth')
+  };
+  if (!calc.city || !calc.fuel || !calc.price) return;
+
+  let availablePrices = [];
+  let priceRequest = 0;
+  let activePrice = 0;
+  let priceSourceText = 'Şehir ve yakıt türü seçildiğinde güncel fiyat aranır.';
+  const fmt = (n, digits=2) => Number(n || 0).toLocaleString('tr-TR', {minimumFractionDigits: digits, maximumFractionDigits: digits});
+  const num = (el) => {
+    if (!el) return 0;
+    const value = String(el.value ?? '').trim().replace(',', '.');
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  };
+  const categoryLabel = {benzin:'Benzin', motorin:'Motorin', lpg:'LPG'};
+  const syncCity = () => {
+    const mainCity = $('citySelect');
+    if (!mainCity) return;
+    calc.city.innerHTML = '<option value="">Ana ekrandan şehir seçiniz</option>';
+    [...mainCity.options].forEach(option => {
+      if (!option.value) return;
+      const copy = document.createElement('option');
+      copy.value = option.value;
+      copy.textContent = option.textContent;
+      calc.city.appendChild(copy);
+    });
+    calc.city.value = mainCity.value || '';
+  };
+  function renderBrandComparison() {
+    const host = $('calcBrandComparison');
+    if (!host) return;
+    const bestByBrand = new Map();
+    availablePrices.forEach(item => {
+      const brand = String(item.brand || '').trim();
+      const price = Number(item.price);
+      if (!brand || !Number.isFinite(price) || price <= 0) return;
+      const key = brand.toLocaleLowerCase('tr-TR');
+      const previous = bestByBrand.get(key);
+      if (!previous || price < previous.price) bestByBrand.set(key, {brand, price, region: item.region || ''});
+    });
+    const rows = [...bestByBrand.values()].sort((a,b) => a.price-b.price);
+    if (!rows.length) {
+      host.innerHTML = '<p class="calc-muted">Bu şehir ve yakıt türü için marka karşılaştırma verisi bulunamadı.</p>';
+      return;
+    }
+    const cheapest = rows[0].price;
+    host.innerHTML = `<div class="calc-brand-list">${rows.map((row, index) => `
+      <div class="calc-brand-row"><span class="calc-brand-name">${index===0?'<b>En uygun</b> ':''}${safeText(row.brand)}<small>${safeText(row.region || 'Yayımlanan fiyat')}</small></span>
+      <strong>${fmt(row.price)} ₺/L</strong><span class="calc-saving">${fmt((row.price-cheapest)*Math.max(0,num(calc.tank)-num(calc.level)))} ₺ fark</span></div>`).join('')}</div>
+      <p class="calc-muted">Karşılaştırma, aynı şehirde dönen fiyat kayıtlarının marka başına en düşük fiyatını gösterir. Bölgesel fiyatlar farklı olabilir.</p>`;
+  }
+  function safeText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function updatePriceOptions() {
+    const current = calc.brand.value;
+    calc.brand.innerHTML = '<option value="">Tüm markalar / en düşük fiyat</option>';
+    const names = [...new Set(availablePrices.map(x => String(x.brand || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr-TR'));
+    names.forEach(name => {
+      const option = document.createElement('option'); option.value=name; option.textContent=name; calc.brand.appendChild(option);
+    });
+    if (names.includes(current)) calc.brand.value=current;
+  }
+  async function loadCalcPrices() {
+    const request = ++priceRequest;
+    const city = calc.city.value;
+    const category = calc.fuel.value;
+    availablePrices = [];
+    activePrice = 0;
+    if (!city) {
+      priceSourceText = 'Önce şehir seçiniz veya fiyatı elle giriniz.';
+      updatePriceStatus(); renderBrandComparison(); calculate(); return;
+    }
+    priceSourceText = 'Güncel fiyatlar yükleniyor…'; updatePriceStatus();
+    try {
+      const params = new URLSearchParams({city, category});
+      const response = await fetch(`${API_BASE}/api/prices?${params.toString()}`);
+      const data = await response.json();
+      if (request !== priceRequest) return;
+      if (!response.ok || !data.success) throw new Error(data.error || 'Fiyat servisi yanıt vermedi.');
+      availablePrices = (data.prices || []).filter(item => Number.isFinite(Number(item.price)) && Number(item.price)>0);
+      updatePriceOptions();
+      chooseCurrentPrice();
+      renderBrandComparison();
+    } catch (error) {
+      if (request !== priceRequest) return;
+      availablePrices = [];
+      priceSourceText = `Otomatik fiyat alınamadı: ${error.message} Manuel fiyat girebilirsiniz.`;
+      updateBrandOptionsFallback(); renderBrandComparison(); updatePriceStatus(); calculate();
+    }
+  }
+  function updateBrandOptionsFallback() {
+    calc.brand.innerHTML = '<option value="">Tüm markalar / manuel fiyat</option>';
+  }
+  function chooseCurrentPrice() {
+    const selected = calc.brand.value;
+    const matching = availablePrices.filter(item => !selected || String(item.brand || '').toLocaleLowerCase('tr-TR') === selected.toLocaleLowerCase('tr-TR'));
+    const sorted = matching.sort((a,b)=>Number(a.price)-Number(b.price));
+    const found = sorted[0];
+    if (found) {
+      activePrice = Number(found.price);
+      calc.price.value = String(activePrice);
+      priceSourceText = `Kaynak fiyatı: ${found.brand || 'Marka belirtilmemiş'}${found.region ? ' · '+found.region : ''}. İsterseniz fiyatı elle değiştirebilirsiniz.`;
+    } else {
+      activePrice = num(calc.price);
+      priceSourceText = activePrice ? 'Seçili marka için otomatik kayıt yok; manuel fiyat kullanılıyor.' : 'Bu seçim için fiyat bulunamadı. Manuel fiyat girebilirsiniz.';
+    }
+    updatePriceStatus(); calculate();
+  }
+  function updatePriceStatus() {
+    const status = $('calcPriceStatus'); if (status) status.textContent = priceSourceText;
+  }
+  function calculate() {
+    const price = num(calc.price);
+    const capacity = num(calc.tank);
+    const current = num(calc.level);
+    const fillLiters = Math.max(0, capacity-current);
+    const fillCost = fillLiters*price;
+    const drivenKm = num(calc.km);
+    const consumed = num(calc.liters);
+    const l100 = drivenKm>0 ? consumed/drivenKm*100 : 0;
+    const lkm = drivenKm>0 ? consumed/drivenKm : 0;
+    const tlkm = lkm*price;
+    const tripKm = num(calc.trip)*(calc.round.checked?2:1);
+    const tripLiters = tripKm*l100/100;
+    const tripCost = tripLiters*price;
+    const monthlyKm = num(calc.daily)*num(calc.days);
+    const monthlyLiters = monthlyKm*l100/100;
+    const monthlyCost = monthlyLiters*price;
+    const set = (id, value) => { const el=$(id); if(el) el.textContent=value; };
+    set('calcFillLiters', `${fmt(fillLiters)} L`); set('calcFillCost', `${fmt(fillCost)} ₺`);
+    set('calcL100', `${fmt(l100)} L/100 km`); set('calcLkm', `${fmt(lkm,4)} L/km`); set('calcTlkm', `${fmt(tlkm)} ₺/km`);
+    set('calcTripFuel', `${fmt(tripLiters)} L`); set('calcTripCost', `${fmt(tripCost)} ₺`);
+    set('calcMonthlyFuel', `${fmt(monthlyLiters)} L`); set('calcMonthlyCost', `${fmt(monthlyCost)} ₺`); set('calcAnnualCost', `${fmt(monthlyCost*12)} ₺`);
+    set('calcConsumptionHint', drivenKm>0 && consumed>0 ? `${fmt(drivenKm,0)} km mesafede ${fmt(consumed)} litre tüketim üzerinden hesaplandı.` : 'Gerçek tüketimi görmek için gidilen km ve tüketilen litreyi girin.');
+    renderBrandComparison();
+  }
+  syncCity();
+  const mainCity = $('citySelect');
+  if (mainCity) mainCity.addEventListener('change', () => { syncCity(); loadCalcPrices(); });
+  calc.city.addEventListener('change', loadCalcPrices);
+  calc.fuel.addEventListener('change', loadCalcPrices);
+  calc.brand.addEventListener('change', chooseCurrentPrice);
+  calc.price.addEventListener('input', () => { activePrice=num(calc.price); priceSourceText='Manuel olarak girdiğiniz litre fiyatı kullanılıyor.'; updatePriceStatus(); calculate(); });
+  Object.values(calc).forEach(el => { if (el && el.addEventListener && ![calc.city,calc.fuel,calc.brand,calc.price].includes(el)) el.addEventListener('input', calculate); });
+  if (calc.round) calc.round.addEventListener('change', calculate);
+  calculate();
+  if (calc.city.value) loadCalcPrices();
+})();
