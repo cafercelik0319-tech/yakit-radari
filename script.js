@@ -718,7 +718,12 @@ loadCities();
   const $ = (id) => document.getElementById(id);
   const calc = {
     city: $('calcCity'), fuel: $('calcFuelType'), brand: $('calcBrand'), price: $('calcManualPrice'),
-    tank: $('calcTankCapacity'), level: $('calcCurrentFuel'), km: $('calcDrivenKm'), liters: $('calcConsumedLiters'),
+    tank: $('calcTankCapacity'), level: $('calcCurrentFuel'),
+battery: $('calcBatteryCapacity'),
+currentCharge: $('calcCurrentCharge'),
+targetCharge: $('calcTargetCharge'),
+fuelTankPanel: $('calcFuelTank'),
+electricBatteryPanel: $('calcElectricBattery'), km: $('calcDrivenKm'), liters: $('calcConsumedLiters'),
     trip: $('calcTripDistance'), round: $('calcRoundTrip'), daily: $('calcDailyKm'), days: $('calcDaysPerMonth')
   };
   if (!calc.city || !calc.fuel || !calc.price) return;
@@ -771,9 +776,13 @@ loadCities();
       return;
     }
     const cheapest = rows[0].price;
+    const electric = calc.fuel.value === 'elektrik';
+const comparisonAmount = electric
+  ? num(calc.battery) * Math.max(0, Math.min(100, num(calc.targetCharge)) - Math.min(100, num(calc.currentCharge))) / 100
+  : Math.max(0, num(calc.tank) - num(calc.level));
     host.innerHTML = `<div class="calc-brand-list">${rows.map((row, index) => `
       <div class="calc-brand-row"><span class="calc-brand-name">${index===0?'<b>En uygun</b> ':''}${safeText(row.brand)}<small>${safeText(row.region || 'Yayımlanan fiyat')}</small></span>
-     <strong>${fmt(row.price)} ${calc.fuel.value === 'elektrik' ? '₺/kWh' : '₺/L'}</strong><span class="calc-saving">${fmt((row.price-cheapest)*(calc.fuel.value === 'elektrik' ? num(calc.tank) : Math.max(0,num(calc.tank)-num(calc.level)))* (calc.fuel.value === 'elektrik' ? 1 : 1))} ₺ fark</span></div>`).join('')}</div>
+     <strong>${fmt(row.price)} ${calc.fuel.value === 'elektrik' ? '₺/kWh' : '₺/L'}</strong><span class="calc-saving">${fmt((row.price-cheapest)*comparisonAmount)} ₺ fark</span></div>`).join('')}</div>
       <p class="calc-muted">Karşılaştırma, aynı şehirde dönen fiyat kayıtlarının marka başına en düşük fiyatını gösterir. Bölgesel fiyatlar farklı olabilir.</p>`;
   }
   function safeText(value) {
@@ -841,13 +850,20 @@ loadCities();
   function calculate() {
     const electric = calc.fuel.value === 'elektrik';
     const price = num(calc.price);
-    const capacity = num(calc.tank);
-    const current = num(calc.level);
+    const capacity = electric ? num(calc.battery) : num(calc.tank);
+const current = electric ? num(calc.currentCharge) : num(calc.level);
+const safeCurrent = Math.min(100, current);
+const target = electric
+  ? Math.min(100, Math.max(safeCurrent, num(calc.targetCharge)))
+  : 0;
+
+if (calc.fuelTankPanel) calc.fuelTankPanel.hidden = electric;
+if (calc.electricBatteryPanel) calc.electricBatteryPanel.hidden = !electric;
 
     // Elektrikli araçta mevcut seviye yüzde (%), kapasite kWh kabul edilir.
-    const fillAmount = electric
-      ? capacity * Math.max(0, 100 - Math.min(current, 100)) / 100
-      : Math.max(0, capacity - current);
+   const fillAmount = electric
+  ? capacity * (target - safeCurrent) / 100
+  : Math.max(0, capacity - current);
 
     const fillCost = fillAmount * price;
     const drivenKm = num(calc.km);
@@ -866,13 +882,27 @@ loadCities();
 
     const unit = electric ? 'kWh' : 'L';
 
+const priceLabel = $('calcPriceLabel');
+if (priceLabel) {
+  priceLabel.textContent = electric ? 'kWh fiyatı (₺/kWh)' : 'Litre fiyatı (₺/L)';
+}
+
     const set = (id, value) => {
       const el = $(id);
       if (el) el.textContent = value;
     };
 
     set('calcFillLiters', `${fmt(fillAmount)} ${unit}`);
+    set('calcConsumedLabel', electric ? 'Tüketilen enerji (kWh)' : 'Tüketilen yakıt (L)');
+set('calcTripFuelLabel', electric ? 'Yolculukta gereken enerji' : 'Yolculukta gereken yakıt');
+set('calcMonthlyFuelLabel', electric ? 'Aylık gereken enerji' : 'Aylık gereken yakıt');
+set('calcL100Label', electric ? 'Enerji tüketimi (kWh/100 km)' : 'Yakıt tüketimi (L/100 km)');
+set('calcLkmLabel', electric ? 'Kilometre başına enerji (kWh/km)' : 'Kilometre başına yakıt (L/km)');
     set('calcFillCost', `${fmt(fillCost)} ₺`);
+    set('calcTlkm', `${fmt(costKm)} ₺/km`);
+set('calcTripCost', `${fmt(tripCost)} ₺`);
+set('calcMonthlyCost', `${fmt(monthlyCost)} ₺`);
+set('calcAnnualCost', `${fmt(monthlyCost * 12)} ₺`);
     set('calcL100', `${fmt(consumption100)} ${unit}/100 km`);
     set('calcLkm', `${fmt(consumptionKm, 4)} ${unit}/km`);
     set('calcTlkm', `${fmt(costKm)} ₺/km`);
@@ -882,6 +912,9 @@ loadCities();
     set('calcMonthlyCost', `${fmt(monthlyCost)} ₺`);
     set('calcAnnualCost', `${fmt(monthlyCost * 12)} ₺`);
 
+    set('calcConsumptionHelp', electric
+  ? 'Aracın tükettiği enerjiyi ve gidilen mesafeyi girin.'
+  : 'Aracın tükettiği yakıtı ve gidilen mesafeyi girin.');
     set(
       'calcConsumptionHint',
       drivenKm > 0 && consumed > 0
@@ -898,7 +931,14 @@ loadCities();
   calc.city.addEventListener('change', loadCalcPrices);
   calc.fuel.addEventListener('change', loadCalcPrices);
   calc.brand.addEventListener('change', chooseCurrentPrice);
-  calc.price.addEventListener('input', () => { activePrice=num(calc.price); priceSourceText='Manuel olarak girdiğiniz litre fiyatı kullanılıyor.'; updatePriceStatus(); calculate(); });
+  calc.price.addEventListener('input', () => {
+  activePrice = num(calc.price);
+  priceSourceText = calc.fuel.value === 'elektrik'
+    ? 'Manuel olarak girdiğiniz kWh fiyatı kullanılıyor.'
+    : 'Manuel olarak girdiğiniz litre fiyatı kullanılıyor.';
+  updatePriceStatus();
+  calculate();
+});
   Object.values(calc).forEach(el => { if (el && el.addEventListener && ![calc.city,calc.fuel,calc.brand,calc.price].includes(el)) el.addEventListener('input', calculate); });
   if (calc.round) calc.round.addEventListener('change', calculate);
   calculate();
