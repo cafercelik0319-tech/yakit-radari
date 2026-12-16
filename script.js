@@ -938,6 +938,7 @@ set('calcAnnualCost', `${fmt(monthlyCost * 12)} ₺`);
     : 'Manuel olarak girdiğiniz litre fiyatı kullanılıyor.';
   updatePriceStatus();
   calculate();
+  console.log("YAKIT RADARI HESAPLAYICI YÜKLENDİ");
 });
   Object.values(calc).forEach(el => { if (el && el.addEventListener && ![calc.city,calc.fuel,calc.brand,calc.price].includes(el)) el.addEventListener('input', calculate); });
   if (calc.round) calc.round.addEventListener('change', calculate);
