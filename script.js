@@ -734,7 +734,12 @@ loadCities();
     const parsed = Number(value);
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
   };
-  const categoryLabel = {benzin:'Benzin', motorin:'Motorin', lpg:'LPG'};
+ const categoryLabel = {
+  benzin: 'Benzin',
+  motorin: 'Motorin',
+  lpg: 'LPG',
+  elektrik: 'Elektrik / DC Hızlı Şarj'
+};
   const syncCity = () => {
     const mainCity = $('citySelect');
     if (!mainCity) return;
@@ -832,31 +837,61 @@ loadCities();
   function updatePriceStatus() {
     const status = $('calcPriceStatus'); if (status) status.textContent = priceSourceText;
   }
+
   function calculate() {
+    const electric = calc.fuel.value === 'elektrik';
     const price = num(calc.price);
     const capacity = num(calc.tank);
     const current = num(calc.level);
-    const fillLiters = Math.max(0, capacity-current);
-    const fillCost = fillLiters*price;
+
+    // Elektrikli araçta mevcut seviye yüzde (%), kapasite kWh kabul edilir.
+    const fillAmount = electric
+      ? capacity * Math.max(0, 100 - Math.min(current, 100)) / 100
+      : Math.max(0, capacity - current);
+
+    const fillCost = fillAmount * price;
     const drivenKm = num(calc.km);
     const consumed = num(calc.liters);
-    const l100 = drivenKm>0 ? consumed/drivenKm*100 : 0;
-    const lkm = drivenKm>0 ? consumed/drivenKm : 0;
-    const tlkm = lkm*price;
-    const tripKm = num(calc.trip)*(calc.round.checked?2:1);
-    const tripLiters = tripKm*l100/100;
-    const tripCost = tripLiters*price;
-    const monthlyKm = num(calc.daily)*num(calc.days);
-    const monthlyLiters = monthlyKm*l100/100;
-    const monthlyCost = monthlyLiters*price;
-    const set = (id, value) => { const el=$(id); if(el) el.textContent=value; };
-    set('calcFillLiters', `${fmt(fillLiters)} L`); set('calcFillCost', `${fmt(fillCost)} ₺`);
-    set('calcL100', `${fmt(l100)} L/100 km`); set('calcLkm', `${fmt(lkm,4)} L/km`); set('calcTlkm', `${fmt(tlkm)} ₺/km`);
-    set('calcTripFuel', `${fmt(tripLiters)} L`); set('calcTripCost', `${fmt(tripCost)} ₺`);
-    set('calcMonthlyFuel', `${fmt(monthlyLiters)} L`); set('calcMonthlyCost', `${fmt(monthlyCost)} ₺`); set('calcAnnualCost', `${fmt(monthlyCost*12)} ₺`);
-    set('calcConsumptionHint', drivenKm>0 && consumed>0 ? `${fmt(drivenKm,0)} km mesafede ${fmt(consumed)} litre tüketim üzerinden hesaplandı.` : 'Gerçek tüketimi görmek için gidilen km ve tüketilen litreyi girin.');
+    const consumption100 = drivenKm > 0 ? consumed / drivenKm * 100 : 0;
+    const consumptionKm = drivenKm > 0 ? consumed / drivenKm : 0;
+    const costKm = consumptionKm * price;
+
+    const tripKm = num(calc.trip) * (calc.round.checked ? 2 : 1);
+    const tripAmount = tripKm * consumption100 / 100;
+    const tripCost = tripAmount * price;
+
+    const monthlyKm = num(calc.daily) * num(calc.days);
+    const monthlyAmount = monthlyKm * consumption100 / 100;
+    const monthlyCost = monthlyAmount * price;
+
+    const unit = electric ? 'kWh' : 'L';
+
+    const set = (id, value) => {
+      const el = $(id);
+      if (el) el.textContent = value;
+    };
+
+    set('calcFillLiters', `${fmt(fillAmount)} ${unit}`);
+    set('calcFillCost', `${fmt(fillCost)} ₺`);
+    set('calcL100', `${fmt(consumption100)} ${unit}/100 km`);
+    set('calcLkm', `${fmt(consumptionKm, 4)} ${unit}/km`);
+    set('calcTlkm', `${fmt(costKm)} ₺/km`);
+    set('calcTripFuel', `${fmt(tripAmount)} ${unit}`);
+    set('calcTripCost', `${fmt(tripCost)} ₺`);
+    set('calcMonthlyFuel', `${fmt(monthlyAmount)} ${unit}`);
+    set('calcMonthlyCost', `${fmt(monthlyCost)} ₺`);
+    set('calcAnnualCost', `${fmt(monthlyCost * 12)} ₺`);
+
+    set(
+      'calcConsumptionHint',
+      drivenKm > 0 && consumed > 0
+        ? `${fmt(drivenKm, 0)} km mesafede ${fmt(consumed)} ${unit} tüketim üzerinden hesaplandı.`
+        : `Gerçek tüketimi görmek için gidilen km ve tüketilen ${unit} değerini girin.`
+    );
+
     renderBrandComparison();
   }
+
   syncCity();
   const mainCity = $('citySelect');
   if (mainCity) mainCity.addEventListener('change', () => { syncCity(); loadCalcPrices(); });
