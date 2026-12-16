@@ -940,7 +940,13 @@ set('calcAnnualCost', `${fmt(monthlyCost * 12)} ₺`);
   calculate();
   console.log("YAKIT RADARI HESAPLAYICI YÜKLENDİ");
 });
-  Object.values(calc).forEach(el => { if (el && el.addEventListener && ![calc.city,calc.fuel,calc.brand,calc.price].includes(el)) el.addEventListener('input', calculate); });
+  Object.values(calc).forEach(el => {
+  if (el && el.addEventListener &&
+      ![calc.city, calc.fuel, calc.brand, calc.price].includes(el)) {
+    el.addEventListener('input', calculate);
+    el.addEventListener('change', calculate);
+  }
+});
   if (calc.round) calc.round.addEventListener('change', calculate);
   calculate();
   if (calc.city.value) loadCalcPrices();
