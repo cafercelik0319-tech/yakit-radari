@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="tr">
 <head>
@@ -81,43 +80,29 @@
       </div>
 
       <div class="category-grid" id="categoryCards">
-
         <button class="category-card active" data-category="benzin" type="button">
           <span class="category-icon">⛽</span>
-          <span>
-            <b>Benzin</b>
-            <small>Kurşunsuz benzin</small>
-          </span>
+          <span><b>Benzin</b><small>Kurşunsuz benzin</small></span>
           <i>↗</i>
         </button>
 
         <button class="category-card" data-category="motorin" type="button">
           <span class="category-icon diesel">◉</span>
-          <span>
-            <b>Motorin</b>
-            <small>Dizel yakıt</small>
-          </span>
+          <span><b>Motorin</b><small>Dizel yakıt</small></span>
           <i>↗</i>
         </button>
 
         <button class="category-card" data-category="lpg" type="button">
           <span class="category-icon lpg">LPG</span>
-          <span>
-            <b>LPG / Otogaz</b>
-            <small>Otogaz fiyatları</small>
-          </span>
+          <span><b>LPG / Otogaz</b><small>Otogaz fiyatları</small></span>
           <i>↗</i>
         </button>
 
         <button class="category-card" data-category="elektrik" type="button">
           <span class="category-icon electric">ϟ</span>
-          <span>
-            <b>Hızlı Şarj</b>
-            <small>Halka açık DC şarj</small>
-          </span>
+          <span><b>Hızlı Şarj</b><small>Halka açık DC şarj</small></span>
           <i>↗</i>
         </button>
-
       </div>
     </section>
 
@@ -163,7 +148,6 @@
 
     <!-- HESAPLAYICI -->
     <section class="section calculator-section" id="hesaplayici">
-
       <div class="section-heading">
         <div>
           <span class="eyebrow">ARACINI TANI, MALİYETİNİ HESAPLA</span>
@@ -175,7 +159,6 @@
       <!-- ŞEHİR, ENERJİ TÜRÜ VE FİYAT -->
       <div class="calc-panel">
         <div class="calc-controls">
-
           <label>Şehir
             <select id="calcCity">
               <option value="">Ana ekrandan şehir seçiniz</option>
@@ -197,15 +180,9 @@
             </select>
           </label>
 
-          <label id="calcPriceLabel">Litre fiyatı (₺/L)
-            <input
-              id="calcManualPrice"
-              type="number"
-              min="0"
-              step="0.01"
-              placeholder="Otomatik fiyat veya manuel giriş">
+          <label><span id="calcPriceLabel">Litre fiyatı (₺/L)</span>
+            <input id="calcManualPrice" type="number" min="0" step="0.01" placeholder="Otomatik fiyat veya manuel giriş">
           </label>
-
         </div>
 
         <p class="calc-status" id="calcPriceStatus">
@@ -234,7 +211,6 @@
               <small>Alınması gereken yakıt</small>
               <strong id="calcFillLiters">40,00 L</strong>
             </div>
-
             <div class="calc-result-main">
               <small>Depoyu tamamlama maliyeti</small>
               <strong id="calcFillCost">0,00 ₺</strong>
@@ -247,36 +223,17 @@
           <h3>Batarya ve şarj bilgileri</h3>
 
           <div class="calc-fields">
-
             <label>Batarya kapasitesi (kWh)
-              <input
-                id="calcBatteryCapacity"
-                type="number"
-                min="0"
-                step="0.1"
-                value="60">
+              <input id="calcBatteryCapacity" type="number" min="0" step="0.1" value="60">
             </label>
 
             <label>Mevcut şarj seviyesi (%)
-              <input
-                id="calcCurrentCharge"
-                type="number"
-                min="0"
-                max="100"
-                step="1"
-                value="20">
+              <input id="calcCurrentCharge" type="number" min="0" max="100" step="1" value="20">
             </label>
 
             <label>Hedef şarj seviyesi (%)
-              <input
-                id="calcTargetCharge"
-                type="number"
-                min="0"
-                max="100"
-                step="1"
-                value="80">
+              <input id="calcTargetCharge" type="number" min="0" max="100" step="1" value="80">
             </label>
-
           </div>
         </div>
 
@@ -289,25 +246,13 @@
           </p>
 
           <div class="calc-fields">
-
             <label>Gidilen mesafe (km)
-              <input
-                id="calcDrivenKm"
-                type="number"
-                min="0"
-                step="1"
-                placeholder="Örn. 500">
+              <input id="calcDrivenKm" type="number" min="0" step="1" placeholder="Örn. 500">
             </label>
 
-            <label id="calcConsumedLabel">Tüketilen yakıt (L)
-              <input
-                id="calcConsumedLiters"
-                type="number"
-                min="0"
-                step="0.1"
-                placeholder="Örn. 35">
+            <label><span id="calcConsumedLabel">Tüketilen yakıt (L)</span>
+              <input id="calcConsumedLiters" type="number" min="0" step="0.1" placeholder="Örn. 35">
             </label>
-
           </div>
 
           <div class="calc-results three">
@@ -315,12 +260,10 @@
               <small id="calcL100Label">Litre / 100 km</small>
               <strong id="calcL100">0,00</strong>
             </div>
-
             <div>
               <small id="calcLkmLabel">Litre / km</small>
               <strong id="calcLkm">0,0000</strong>
             </div>
-
             <div>
               <small>TL / km</small>
               <strong id="calcTlkm">0,00 ₺</strong>
@@ -338,12 +281,7 @@
 
           <div class="calc-fields">
             <label>Tek yön mesafesi (km)
-              <input
-                id="calcTripDistance"
-                type="number"
-                min="0"
-                step="1"
-                placeholder="Örn. 250">
+              <input id="calcTripDistance" type="number" min="0" step="1" placeholder="Örn. 250">
             </label>
 
             <label class="calc-check">
@@ -357,7 +295,6 @@
               <small id="calcTripFuelLabel">Tahmini yakıt ihtiyacı (L)</small>
               <strong id="calcTripFuel">0,00 L</strong>
             </div>
-
             <div class="calc-result-main">
               <small>Tahmini yolculuk maliyeti</small>
               <strong id="calcTripCost">0,00 ₺</strong>
@@ -371,22 +308,11 @@
 
           <div class="calc-fields">
             <label>Günlük mesafe (km)
-              <input
-                id="calcDailyKm"
-                type="number"
-                min="0"
-                step="1"
-                placeholder="Örn. 40">
+              <input id="calcDailyKm" type="number" min="0" step="1" placeholder="Örn. 40">
             </label>
 
             <label>Aylık kullanım günü
-              <input
-                id="calcDaysPerMonth"
-                type="number"
-                min="0"
-                max="31"
-                step="1"
-                value="22">
+              <input id="calcDaysPerMonth" type="number" min="0" max="31" step="1" value="22">
             </label>
           </div>
 
@@ -395,12 +321,10 @@
               <small id="calcMonthlyFuelLabel">Aylık tüketim (L)</small>
               <strong id="calcMonthlyFuel">0,00 L</strong>
             </div>
-
             <div>
               <small>Aylık maliyet</small>
               <strong id="calcMonthlyCost">0,00 ₺</strong>
             </div>
-
             <div>
               <small>Yıllık maliyet</small>
               <strong id="calcAnnualCost">0,00 ₺</strong>
@@ -431,7 +355,6 @@
         Gerçek tüketim; sürüş tarzı, trafik, araç yükü, yol ve hava koşullarına göre değişebilir.
         Elektrikli araç şarj maliyeti ise batarya kapasitesi, şarj seviyesi ve operatör tarifesine göre değişebilir.
       </p>
-
     </section>
 
     <!-- NASIL ÇALIŞIR -->
@@ -462,6 +385,14 @@
     <span>© 2026 Yakıt Radarı · Daha bilinçli yolculuklar.</span>
   </footer>
 
+  <script>
+    // Yakıt türü veya şehir değişince eski fiyat kalmasın (script.js'ten önce çalışır).
+    ['calcFuelType', 'calcCity', 'citySelect'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        document.getElementById('calcManualPrice').value = '';
+      });
+    });
+  </script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="script.js?v=13" defer></script>
 </body>
