@@ -773,7 +773,7 @@ loadCities();
     const cheapest = rows[0].price;
     host.innerHTML = `<div class="calc-brand-list">${rows.map((row, index) => `
       <div class="calc-brand-row"><span class="calc-brand-name">${index===0?'<b>En uygun</b> ':''}${safeText(row.brand)}<small>${safeText(row.region || 'Yayımlanan fiyat')}</small></span>
-      <strong>${fmt(row.price)} ₺/L</strong><span class="calc-saving">${fmt((row.price-cheapest)*Math.max(0,num(calc.tank)-num(calc.level)))} ₺ fark</span></div>`).join('')}</div>
+     <strong>${fmt(row.price)} ${calc.fuel.value === 'elektrik' ? '₺/kWh' : '₺/L'}</strong><span class="calc-saving">${fmt((row.price-cheapest)*(calc.fuel.value === 'elektrik' ? num(calc.tank) : Math.max(0,num(calc.tank)-num(calc.level)))* (calc.fuel.value === 'elektrik' ? 1 : 1))} ₺ fark</span></div>`).join('')}</div>
       <p class="calc-muted">Karşılaştırma, aynı şehirde dönen fiyat kayıtlarının marka başına en düşük fiyatını gösterir. Bölgesel fiyatlar farklı olabilir.</p>`;
   }
   function safeText(value) {
