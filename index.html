@@ -1,11 +1,13 @@
+
 <!doctype html>
 <html lang="tr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#087f5b">
-  <meta name="description" content="Türkiye genelinde benzin, motorin, LPG ve elektrikli araç hızlı şarj fiyatlarını karşılaştırın.">
+  <meta name="theme-color" content="#138A52">
+  <meta name="description" content="Türkiye genelinde benzin, motorin, LPG ve elektrikli araç DC hızlı şarj fiyatlarını karşılaştırın.">
   <title>Yakıt Radarı | Akaryakıt ve Hızlı Şarj Karşılaştırma</title>
+
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="preconnect" href="https://{s}.tile.openstreetmap.org">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
@@ -13,67 +15,453 @@
   <link rel="stylesheet" href="calculator.css?v=1">
   <link rel="icon" type="image/x-icon" href="./fav.ico">
 </head>
+
 <body>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="Yakıt Radarı ana sayfa"><span class="brand-mark"><img src="./fav.ico" alt="Yakıt Radarı" class="brand-logo"></span><span>Yakıt <b>Radarı</b></span></a>
-    <nav><a href="#kategoriler">Kategoriler</a><a href="#karsilastir">Karşılaştır</a><a href="#hesaplayici">Hesaplayıcı</a><a href="#nasil-calisir">Nasıl çalışır?</a></nav>
+    <a class="brand" href="#top" aria-label="Yakıt Radarı ana sayfa">
+      <span class="brand-mark">
+        <img src="./fav.ico" alt="Yakıt Radarı" class="brand-logo">
+      </span>
+      <span>Yakıt <b>Radarı</b></span>
+    </a>
+
+    <nav>
+      <a href="#kategoriler">Kategoriler</a>
+      <a href="#karsilastir">Karşılaştır</a>
+      <a href="#hesaplayici">Hesaplayıcı</a>
+      <a href="#nasil-calisir">Nasıl çalışır?</a>
+    </nav>
   </header>
+
   <main id="top">
+
+    <!-- ANA TANITIM -->
     <section class="hero">
-      <div class="hero-copy"><span class="eyebrow">TÜRKİYE'NİN YAKIT REHBERİ</span><h1>Yola çıkmadan önce<br><em>en uygun fiyatı</em> bul.</h1><p>Benzin, motorin, LPG ve halka açık DC hızlı şarj fiyatlarını tek noktadan karşılaştır.</p>
-        <div class="location-box"><label for="citySelect">Şehir</label><select id="citySelect"><option value="">Şehirler yükleniyor...</option></select><button id="searchButton" type="button">Fiyatları karşılaştır <span>→</span></button></div>
-        <small class="trust-note">Fiyatlar yayınlanan kaynaklardan alınır; istasyon pompa fiyatı farklılık gösterebilir.</small>
+      <div class="hero-copy">
+        <span class="eyebrow">TÜRKİYE'NİN YAKIT REHBERİ</span>
+        <h1>Yola çıkmadan önce<br><em>en uygun fiyatı</em> bul.</h1>
+        <p>Benzin, motorin, LPG ve halka açık DC hızlı şarj fiyatlarını tek noktadan karşılaştır.</p>
+
+        <div class="location-box">
+          <label for="citySelect">Şehir</label>
+          <select id="citySelect">
+            <option value="">Şehirler yükleniyor...</option>
+          </select>
+          <button id="searchButton" type="button">
+            Fiyatları karşılaştır <span>→</span>
+          </button>
+        </div>
+
+        <small class="trust-note">
+          Fiyatlar yayınlanan kaynaklardan alınır; istasyon pompa fiyatı farklılık gösterebilir.
+        </small>
       </div>
-      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="fuel-illustration"><span class="fuel-drop">⌁</span><strong>₺</strong><small>DAHA AKILLI<br>YOLCULUK</small></div><div class="floating-tag tag-green">✓ Karşılaştır</div><div class="floating-tag tag-orange">81 şehir</div></div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="fuel-illustration">
+          <span class="fuel-drop">⌁</span>
+          <strong>₺</strong>
+          <small>DAHA AKILLI<br>YOLCULUK</small>
+        </div>
+        <div class="floating-tag tag-green">✓ Karşılaştır</div>
+        <div class="floating-tag tag-orange">81 şehir</div>
+      </div>
     </section>
-    <section class="section categories-section" id="kategoriler"><div class="section-heading"><div><span class="eyebrow">İHTİYACINI SEÇ</span><h2>Hangi fiyatı arıyorsun?</h2></div><p>Bir kategori seç, bulunduğun şehirdeki fiyatları görüntüle.</p></div>
+
+    <!-- KATEGORİLER -->
+    <section class="section categories-section" id="kategoriler">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">İHTİYACINI SEÇ</span>
+          <h2>Hangi fiyatı arıyorsun?</h2>
+        </div>
+        <p>Bir kategori seç, bulunduğun şehirdeki fiyatları görüntüle.</p>
+      </div>
+
       <div class="category-grid" id="categoryCards">
-        <button class="category-card active" data-category="benzin" type="button"><span class="category-icon">⛽</span><span><b>Benzin</b><small>Kurşunsuz benzin</small></span><i>↗</i></button>
-        <button class="category-card" data-category="motorin" type="button"><span class="category-icon diesel">◉</span><span><b>Motorin</b><small>Dizel yakıt</small></span><i>↗</i></button>
-        <button class="category-card" data-category="lpg" type="button"><span class="category-icon lpg"> LPG </span><span><b>LPG / Otogaz</b><small>Otogaz fiyatları</small></span><i>↗</i></button>
-        <button class="category-card" data-category="elektrik" type="button"><span class="category-icon electric">ϟ</span><span><b>Hızlı Şarj</b><small>Halka açık DC şarj</small></span><i>↗</i></button>
+
+        <button class="category-card active" data-category="benzin" type="button">
+          <span class="category-icon">⛽</span>
+          <span>
+            <b>Benzin</b>
+            <small>Kurşunsuz benzin</small>
+          </span>
+          <i>↗</i>
+        </button>
+
+        <button class="category-card" data-category="motorin" type="button">
+          <span class="category-icon diesel">◉</span>
+          <span>
+            <b>Motorin</b>
+            <small>Dizel yakıt</small>
+          </span>
+          <i>↗</i>
+        </button>
+
+        <button class="category-card" data-category="lpg" type="button">
+          <span class="category-icon lpg">LPG</span>
+          <span>
+            <b>LPG / Otogaz</b>
+            <small>Otogaz fiyatları</small>
+          </span>
+          <i>↗</i>
+        </button>
+
+        <button class="category-card" data-category="elektrik" type="button">
+          <span class="category-icon electric">ϟ</span>
+          <span>
+            <b>Hızlı Şarj</b>
+            <small>Halka açık DC şarj</small>
+          </span>
+          <i>↗</i>
+        </button>
+
       </div>
     </section>
-    <section class="section comparison-section" id="karsilastir"><div class="section-heading"><div><span class="eyebrow">CANLI KARŞILAŞTIRMA</span><h2>Benzin fiyatlarını karşılaştır</h2></div><p>Şehir, ilçe ve markaya göre sonuçları daralt.</p></div>
-      <div class="filters"><label>İlçe<select id="districtSelect"><option value="">Önce şehir seçiniz</option></select></label><label>Marka<select id="brandSelect"><option value="">Tüm Markalar</option></select></label><label>Sıralama<select id="sortSelect"><option value="asc">En düşük fiyat</option><option value="desc">En yüksek fiyat</option></select></label></div>
-      <div id="priceResults"><div class="empty-state"><span class="empty-icon">⌖</span><h3>Karşılaştırmaya hazır mısın?</h3><p>Yukarıdan şehir seçerek başlayabilirsin.</p></div></div>
+
+    <!-- FİYAT KARŞILAŞTIRMA -->
+    <section class="section comparison-section" id="karsilastir">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">CANLI KARŞILAŞTIRMA</span>
+          <h2>Benzin fiyatlarını karşılaştır</h2>
+        </div>
+        <p>Şehir, ilçe ve markaya göre sonuçları daralt.</p>
+      </div>
+
+      <div class="filters">
+        <label>İlçe
+          <select id="districtSelect">
+            <option value="">Önce şehir seçiniz</option>
+          </select>
+        </label>
+
+        <label>Marka
+          <select id="brandSelect">
+            <option value="">Tüm Markalar</option>
+          </select>
+        </label>
+
+        <label>Sıralama
+          <select id="sortSelect">
+            <option value="asc">En düşük fiyat</option>
+            <option value="desc">En yüksek fiyat</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="priceResults">
+        <div class="empty-state">
+          <span class="empty-icon">⌖</span>
+          <h3>Karşılaştırmaya hazır mısın?</h3>
+          <p>Yukarıdan şehir seçerek başlayabilirsin.</p>
+        </div>
+      </div>
     </section>
+
+    <!-- HESAPLAYICI -->
     <section class="section calculator-section" id="hesaplayici">
-      <div class="section-heading"><div><span class="eyebrow">ARACINI TANI, MALİYETİNİ HESAPLA</span><h2>Yakıt ve yolculuk hesaplayıcı</h2></div><p>Güncel şehir fiyatlarını kullanabilir, istersen litre fiyatını kendin değiştirebilirsin.</p></div>
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">ARACINI TANI, MALİYETİNİ HESAPLA</span>
+          <h2>Yakıt ve yolculuk hesaplayıcı</h2>
+        </div>
+        <p>Güncel yakıt ve DC hızlı şarj tarifelerini kullanabilir, istersen fiyatı kendin değiştirebilirsin.</p>
+      </div>
+
+      <!-- ŞEHİR, ENERJİ TÜRÜ VE FİYAT -->
       <div class="calc-panel">
         <div class="calc-controls">
-          <label>Şehir<select id="calcCity"><option value="">Ana ekrandan şehir seçiniz</option></select></label>
-          <label>Yakıt türü
-  <select id="calcFuelType">
-    <option value="benzin">Benzin</option>
-    <option value="motorin">Motorin</option>
-    <option value="lpg">LPG</option>
-    <option value="elektrik">DC Hızlı Şarj</option>
-  </select>
-</label>
-          <label>Marka<select id="calcBrand"><option value="">Tüm markalar / en düşük fiyat</option></select></label>
-          <label>Litre fiyatı (₺)<input id="calcManualPrice" type="number" min="0" step="0.01" placeholder="Otomatik fiyat veya manuel giriş"></label>
+
+          <label>Şehir
+            <select id="calcCity">
+              <option value="">Ana ekrandan şehir seçiniz</option>
+            </select>
+          </label>
+
+          <label>Yakıt / enerji türü
+            <select id="calcFuelType">
+              <option value="benzin">Benzin</option>
+              <option value="motorin">Motorin</option>
+              <option value="lpg">LPG / Otogaz</option>
+              <option value="elektrik">DC Hızlı Şarj</option>
+            </select>
+          </label>
+
+          <label>Marka / Operatör
+            <select id="calcBrand">
+              <option value="">Tüm markalar / en düşük fiyat</option>
+            </select>
+          </label>
+
+          <label id="calcPriceLabel">Litre fiyatı (₺/L)
+            <input
+              id="calcManualPrice"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Otomatik fiyat veya manuel giriş">
+          </label>
+
         </div>
-        <p class="calc-status" id="calcPriceStatus">Şehir ve yakıt türü seçildiğinde güncel fiyat aranır.</p>
+
+        <p class="calc-status" id="calcPriceStatus">
+          Şehir ve yakıt türü seçildiğinde güncel fiyat aranır.
+        </p>
       </div>
+
       <div class="calc-columns">
-        <div class="calc-panel"><h3>Depo dolum maliyeti</h3><div class="calc-fields">
-          <label>Depo kapasitesi (L)<input id="calcTankCapacity" type="number" min="0" step="1" value="50"></label>
-          <label>Depodaki mevcut yakıt (L)<input id="calcCurrentFuel" type="number" min="0" step="0.1" value="10"></label>
-        </div><div class="calc-results"><div><small>Alınması gereken yakıt</small><strong id="calcFillLiters">40,00 L</strong></div><div class="calc-result-main"><small>Depoyu tamamlama maliyeti</small><strong id="calcFillCost">0,00 ₺</strong></div></div></div>
-        <div class="calc-panel"><h3>Gerçek yakıt tüketimin</h3><p class="calc-help">Örneğin 500 km yol yaptıktan sonra 35 litre yakıt aldıysan, tüketimin 7 L/100 km olur.</p><div class="calc-fields">
-          <label>Gidilen mesafe (km)<input id="calcDrivenKm" type="number" min="0" step="1" placeholder="Örn. 500"></label>
-          <label>Tüketilen yakıt (L)<input id="calcConsumedLiters" type="number" min="0" step="0.1" placeholder="Örn. 35"></label>
-        </div><div class="calc-results three"><div><small>Litre / 100 km</small><strong id="calcL100">0,00</strong></div><div><small>Litre / km</small><strong id="calcLkm">0,0000</strong></div><div><small>TL / km</small><strong id="calcTlkm">0,00 ₺</strong></div></div><p class="calc-help" id="calcConsumptionHint">Gerçek tüketimi görmek için gidilen km ve tüketilen litreyi girin.</p></div>
-        <div class="calc-panel"><h3>Yolculuk maliyeti</h3><div class="calc-fields"><label>Tek yön mesafesi (km)<input id="calcTripDistance" type="number" min="0" step="1" placeholder="Örn. 250"></label><label class="calc-check"><input id="calcRoundTrip" type="checkbox"> Gidiş-dönüş hesapla</label></div><div class="calc-results"><div><small>Tahmini yakıt ihtiyacı</small><strong id="calcTripFuel">0,00 L</strong></div><div class="calc-result-main"><small>Tahmini yolculuk maliyeti</small><strong id="calcTripCost">0,00 ₺</strong></div></div></div>
-        <div class="calc-panel"><h3>Aylık ve yıllık yakıt bütçesi</h3><div class="calc-fields"><label>Günlük mesafe (km)<input id="calcDailyKm" type="number" min="0" step="1" placeholder="Örn. 40"></label><label>Aylık kullanım günü<input id="calcDaysPerMonth" type="number" min="0" max="31" step="1" value="22"></label></div><div class="calc-results three"><div><small>Aylık tüketim</small><strong id="calcMonthlyFuel">0,00 L</strong></div><div><small>Aylık maliyet</small><strong id="calcMonthlyCost">0,00 ₺</strong></div><div><small>Yıllık maliyet</small><strong id="calcAnnualCost">0,00 ₺</strong></div></div></div>
+
+        <!-- YAKIT DEPOSU -->
+        <div class="calc-panel" id="calcFuelTank">
+          <h3>Depo dolum maliyeti</h3>
+
+          <div class="calc-fields">
+            <label>Depo kapasitesi (L)
+              <input id="calcTankCapacity" type="number" min="0" step="1" value="50">
+            </label>
+
+            <label>Depodaki mevcut yakıt (L)
+              <input id="calcCurrentFuel" type="number" min="0" step="0.1" value="10">
+            </label>
+          </div>
+
+          <div class="calc-results">
+            <div>
+              <small>Alınması gereken yakıt</small>
+              <strong id="calcFillLiters">40,00 L</strong>
+            </div>
+
+            <div class="calc-result-main">
+              <small>Depoyu tamamlama maliyeti</small>
+              <strong id="calcFillCost">0,00 ₺</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- ELEKTRİKLİ ARAÇ BATARYASI -->
+        <div class="calc-panel" id="calcElectricBattery" hidden>
+          <h3>Batarya ve şarj bilgileri</h3>
+
+          <div class="calc-fields">
+
+            <label>Batarya kapasitesi (kWh)
+              <input
+                id="calcBatteryCapacity"
+                type="number"
+                min="0"
+                step="0.1"
+                value="60">
+            </label>
+
+            <label>Mevcut şarj seviyesi (%)
+              <input
+                id="calcCurrentCharge"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value="20">
+            </label>
+
+            <label>Hedef şarj seviyesi (%)
+              <input
+                id="calcTargetCharge"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value="80">
+            </label>
+
+          </div>
+        </div>
+
+        <!-- GERÇEK TÜKETİM -->
+        <div class="calc-panel">
+          <h3>Gerçek tüketimin</h3>
+
+          <p class="calc-help" id="calcConsumptionHelp">
+            Örneğin 500 km yol yaptıktan sonra 35 litre yakıt aldıysan, tüketimin 7 L/100 km olur.
+          </p>
+
+          <div class="calc-fields">
+
+            <label>Gidilen mesafe (km)
+              <input
+                id="calcDrivenKm"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Örn. 500">
+            </label>
+
+            <label id="calcConsumedLabel">Tüketilen yakıt (L)
+              <input
+                id="calcConsumedLiters"
+                type="number"
+                min="0"
+                step="0.1"
+                placeholder="Örn. 35">
+            </label>
+
+          </div>
+
+          <div class="calc-results three">
+            <div>
+              <small id="calcL100Label">Litre / 100 km</small>
+              <strong id="calcL100">0,00</strong>
+            </div>
+
+            <div>
+              <small id="calcLkmLabel">Litre / km</small>
+              <strong id="calcLkm">0,0000</strong>
+            </div>
+
+            <div>
+              <small>TL / km</small>
+              <strong id="calcTlkm">0,00 ₺</strong>
+            </div>
+          </div>
+
+          <p class="calc-help" id="calcConsumptionHint">
+            Gerçek tüketimi görmek için gidilen km ve tüketilen litreyi girin.
+          </p>
+        </div>
+
+        <!-- YOLCULUK MALİYETİ -->
+        <div class="calc-panel">
+          <h3>Yolculuk maliyeti</h3>
+
+          <div class="calc-fields">
+            <label>Tek yön mesafesi (km)
+              <input
+                id="calcTripDistance"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Örn. 250">
+            </label>
+
+            <label class="calc-check">
+              <input id="calcRoundTrip" type="checkbox">
+              Gidiş-dönüş hesapla
+            </label>
+          </div>
+
+          <div class="calc-results">
+            <div>
+              <small id="calcTripFuelLabel">Tahmini yakıt ihtiyacı (L)</small>
+              <strong id="calcTripFuel">0,00 L</strong>
+            </div>
+
+            <div class="calc-result-main">
+              <small>Tahmini yolculuk maliyeti</small>
+              <strong id="calcTripCost">0,00 ₺</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- AYLIK VE YILLIK BÜTÇE -->
+        <div class="calc-panel">
+          <h3>Aylık ve yıllık enerji bütçesi</h3>
+
+          <div class="calc-fields">
+            <label>Günlük mesafe (km)
+              <input
+                id="calcDailyKm"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Örn. 40">
+            </label>
+
+            <label>Aylık kullanım günü
+              <input
+                id="calcDaysPerMonth"
+                type="number"
+                min="0"
+                max="31"
+                step="1"
+                value="22">
+            </label>
+          </div>
+
+          <div class="calc-results three">
+            <div>
+              <small id="calcMonthlyFuelLabel">Aylık tüketim (L)</small>
+              <strong id="calcMonthlyFuel">0,00 L</strong>
+            </div>
+
+            <div>
+              <small>Aylık maliyet</small>
+              <strong id="calcMonthlyCost">0,00 ₺</strong>
+            </div>
+
+            <div>
+              <small>Yıllık maliyet</small>
+              <strong id="calcAnnualCost">0,00 ₺</strong>
+            </div>
+          </div>
+        </div>
+
       </div>
-      <div class="calc-panel calc-brand-panel"><h3>Markalara göre depo dolum karşılaştırması</h3><p class="calc-help">Aynı şehir ve yakıt türü için API'de bulunan marka fiyatları karşılaştırılır. Fark, depodaki mevcut yakıt çıkarıldıktan sonra gereken litreye göre hesaplanır.</p><div id="calcBrandComparison"><p class="calc-muted">Fiyatlar yüklendiğinde marka karşılaştırması burada görünür.</p></div></div>
-      <p class="calc-disclaimer">Hesaplamalar girdiğiniz tüketim ve fiyatlara dayalı tahminlerdir. Gerçek tüketim; sürüş tarzı, trafik, araç yükü, yol ve hava koşullarına göre değişebilir.</p>
+
+      <!-- MARKA VE OPERATÖR KARŞILAŞTIRMASI -->
+      <div class="calc-panel calc-brand-panel">
+        <h3>Markalara ve şarj operatörlerine göre fiyat karşılaştırması</h3>
+
+        <p class="calc-help">
+          Aynı şehir ve enerji türü için API'de bulunan marka veya operatör fiyatları karşılaştırılır.
+          Fiyat farkı, hesaplanan yakıt veya enerji miktarına göre gösterilir.
+        </p>
+
+        <div id="calcBrandComparison">
+          <p class="calc-muted">
+            Fiyatlar yüklendiğinde marka ve operatör karşılaştırması burada görünür.
+          </p>
+        </div>
+      </div>
+
+      <p class="calc-disclaimer">
+        Hesaplamalar girdiğiniz tüketim ve fiyatlara dayalı tahminlerdir.
+        Gerçek tüketim; sürüş tarzı, trafik, araç yükü, yol ve hava koşullarına göre değişebilir.
+        Elektrikli araç şarj maliyeti ise batarya kapasitesi, şarj seviyesi ve operatör tarifesine göre değişebilir.
+      </p>
+
     </section>
-    <section class="info-section" id="nasil-calisir"><div><span class="eyebrow">YAKIT RADARI</span><h2>Kararını bilgiyle ver.</h2></div><p>Yakıt Radarı, farklı kaynaklarda yayımlanan fiyatları bir araya getirir. Akaryakıt fiyatları bölgeye ve istasyona; elektrikli araç şarj ücretleri ise operatöre, soket gücüne ve üyelik koşullarına göre değişebilir. Yolculuk öncesinde istasyonun kendi uygulamasından son fiyatı doğrula.</p></section>
+
+    <!-- NASIL ÇALIŞIR -->
+    <section class="info-section" id="nasil-calisir">
+      <div>
+        <span class="eyebrow">YAKIT RADARI</span>
+        <h2>Kararını bilgiyle ver.</h2>
+      </div>
+
+      <p>
+        Yakıt Radarı, farklı kaynaklarda yayımlanan fiyatları bir araya getirir.
+        Akaryakıt fiyatları bölgeye ve istasyona; elektrikli araç şarj ücretleri ise
+        operatöre, soket gücüne ve üyelik koşullarına göre değişebilir.
+        Yolculuk öncesinde istasyonun kendi uygulamasından son fiyatı doğrula.
+      </p>
+    </section>
+
   </main>
-  <footer><a class="brand" href="#top"><span><img src="./fav.ico" alt="Yakıt Radarı" class="brand-logo"></span><span>Yakıt <b>Radarı</b></span></a><span>© 2026 Yakıt Radarı · Daha bilinçli yolculuklar.</span></footer>
+
+  <footer>
+    <a class="brand" href="#top">
+      <span class="brand-mark">
+        <img src="./fav.ico" alt="Yakıt Radarı" class="brand-logo">
+      </span>
+      <span>Yakıt <b>Radarı</b></span>
+    </a>
+
+    <span>© 2026 Yakıt Radarı · Daha bilinçli yolculuklar.</span>
+  </footer>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="script.js?v=13" defer></script>
 </body>
