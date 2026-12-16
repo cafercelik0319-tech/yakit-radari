@@ -235,6 +235,17 @@
               <input id="calcTargetCharge" type="number" min="0" max="100" step="1" value="80">
             </label>
           </div>
+
+          <div class="calc-results">
+            <div>
+              <small>Alınacak enerji</small>
+              <strong id="calcChargeKwh">0,00 kWh</strong>
+            </div>
+            <div class="calc-result-main">
+              <small>Tahmini şarj maliyeti</small>
+              <strong id="calcChargeCost">0,00 ₺</strong>
+            </div>
+          </div>
         </div>
 
         <!-- GERÇEK TÜKETİM -->
@@ -391,6 +402,15 @@
       document.getElementById(id).addEventListener('change', () => {
         document.getElementById('calcManualPrice').value = '';
       });
+    });
+  </script>
+  <script>
+    // Şarj sonucunu batarya panelinde de göster.
+    [['calcFillLiters', 'calcChargeKwh'], ['calcFillCost', 'calcChargeCost']].forEach(([from, to]) => {
+      const source = document.getElementById(from);
+      new MutationObserver(() => {
+        document.getElementById(to).textContent = source.textContent;
+      }).observe(source, { childList: true });
     });
   </script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
