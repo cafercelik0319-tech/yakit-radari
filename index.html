@@ -43,7 +43,14 @@
       <div class="calc-panel">
         <div class="calc-controls">
           <label>Şehir<select id="calcCity"><option value="">Ana ekrandan şehir seçiniz</option></select></label>
-          <label>Yakıt türü<select id="calcFuelType"><option value="benzin">Benzin</option><option value="motorin">Motorin</option><option value="lpg">LPG / Otogaz</option></select></label>
+          <label>Yakıt türü
+  <select id="calcFuelType">
+    <option value="benzin">Benzin</option>
+    <option value="motorin">Motorin</option>
+    <option value="lpg">LPG</option>
+    <option value="elektrik">DC Hızlı Şarj</option>
+  </select>
+</label>
           <label>Marka<select id="calcBrand"><option value="">Tüm markalar / en düşük fiyat</option></select></label>
           <label>Litre fiyatı (₺)<input id="calcManualPrice" type="number" min="0" step="0.01" placeholder="Otomatik fiyat veya manuel giriş"></label>
         </div>
